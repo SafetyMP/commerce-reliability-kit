@@ -1,3 +1,4 @@
+import { lineBalance } from '../../../packages/core/line-balance.ts';
 import { VirtualClock, instant } from '../../../packages/core/clock.ts';
 import { getScenario, scenarios, sourceFacts } from './fixtures.ts';
 import { freezeDeep, identity } from './identity.ts';
@@ -44,7 +45,7 @@ export function evaluateScenario(id: ScenarioId, variant: Variant, policyOverrid
     const unique = [...new Map(shipments.map(s => [`${s.sourceId}/${s.fields.shipmentId}/${s.fields.lineId}`, s])).values()];
     const known = fullCoverage && ordered !== null && canceled !== null && unique.every(s => s.fields.quantity !== undefined);
     const fulfilled = known ? unique.reduce((n, s) => n + s.fields.quantity!, 0) : null;
-    const outstanding = fulfilled !== null && ordered !== null && canceled !== null ? Math.max(0, ordered - canceled - fulfilled) : null;
+    const outstanding = fulfilled !== null && ordered !== null && canceled !== null ? lineBalance(ordered - canceled, fulfilled).remaining : null;
     Object.assign(metrics, { order: order?.entityType === 'order' ? order.fields.orderId : null, ordered, canceled, fulfilled, outstanding,
       eventDeliveries: shipments.length, uniqueShipments: known ? unique.length : null });
     if (id === 'partial-shipment') {

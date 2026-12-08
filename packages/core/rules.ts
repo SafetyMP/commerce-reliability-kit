@@ -1,3 +1,4 @@
+import { lineBalance } from './line-balance.ts';
 import { instant } from './clock.ts';
 import { Context, finding, keyOf, resolveRevision, result, sorted } from './context.ts';
 import { canonical } from './validation.ts';
@@ -152,12 +153,14 @@ export function fulfillment(ctx: Context): RuleOutput {
     for (const [line, obligation] of obligations) {
       const delivered = shippedByLine.get(line) ?? 0;
       orderedObligation += obligation; shipped += delivered;
-      remaining += Math.max(0, obligation - delivered); overShipped += Math.max(0, delivered - obligation);
+      const balance = lineBalance(obligation, delivered);
+      remaining += balance.remaining; overShipped += balance.surplus;
       if (![orderedObligation, shipped, remaining, overShipped].every(Number.isSafeInteger)) issue ??= 'unsafe_arithmetic';
     }
     if (issue) { out.checks.push(result(id, 'INCONCLUSIVE', issue, evidence)); continue; }
     for (const [line, obligation] of obligations) {
-      const delivered = shippedByLine.get(line) ?? 0, surplus = Math.max(0, delivered - obligation), outstanding = Math.max(0, obligation - delivered);
+      const delivered = shippedByLine.get(line) ?? 0;
+      const { remaining: outstanding, surplus } = lineBalance(obligation, delivered);
       out.checks.push(result('fulfillment.line:' + key + '/' + line, surplus ? 'FAIL' : 'PASS', surplus ? 'over_shipment' : outstanding ? 'partial_fulfillment' : 'fulfilled', evidence,
         { obligation, shipped: delivered, remaining: outstanding, overShipped: surplus, completed: outstanding === 0 }));
     }
