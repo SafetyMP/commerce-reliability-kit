@@ -33,6 +33,11 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm --prefix apps/demo ci --ignore-scripts
+      - name: Verify the fulfillment proof and runtime arithmetic
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan
+          lean -DwarningAsError=true --run formal/Fulfillment.lean
       - name: Check toolkit
         run: |
           npm run check

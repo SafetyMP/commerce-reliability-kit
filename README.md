@@ -89,6 +89,12 @@ npm --prefix apps/demo run preview
 
 The root toolkit and frontend have separate committed lockfiles. Installation needs registry access or a populated npm cache; evaluation runs locally. The npm package remains private and is not published to the registry.
 
+## Verified fulfillment arithmetic
+
+The CLI and the browser order case calculate remaining and surplus quantities with the same generated function. Lean proves that each unit is accounted for and that an order has zero remaining units exactly when every line meets its own obligation. Shipping extra lamps on one line cannot cover a shortage on another.
+
+Run `lean --run formal/Fulfillment.lean` with Elan from this directory to check the proofs and compare the checked-in TypeScript with the generator. Add `--write` to regenerate it. The model uses natural numbers. The toolkit checks safe-integer bounds, capture coverage, shipment identity and reversals in TypeScript. Those checks and the TypeScript emitter are outside the arithmetic proof. [Proof and generator](formal/Fulfillment.lean) · [Runtime and capture tests](tests/fulfillment.test.ts)
+
 ## Verification
 
 After installing both sets of dependencies, run from the repository root:
