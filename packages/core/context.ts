@@ -1,3 +1,4 @@
+import { isCompleteCapture } from './evidence-admission.ts';
 import { instant } from './clock.ts';
 import { canonical } from './validation.ts';
 import type { Coverage, Evidence, Finding, Mapping, Observation, Resource, Result, Status } from './types.ts';
@@ -64,7 +65,7 @@ export class Context {
     return undefined;
   }
   usable(c: Coverage): string | undefined {
-    return this.freshness(c) ?? (c.status !== 'complete' || c.pagination !== 'exhausted' ? 'incomplete_coverage' : undefined);
+    return this.freshness(c) ?? (isCompleteCapture(c) ? undefined : 'incomplete_coverage');
   }
   simultaneousIssue(snapshots: Coverage[]): string | undefined {
     const issue = snapshots.map(c => this.usable(c)).find(Boolean);

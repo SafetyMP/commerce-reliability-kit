@@ -1,3 +1,4 @@
+import { isCompleteCapture } from '../../../packages/core/evidence-admission.ts';
 import { lineBalance } from '../../../packages/core/line-balance.ts';
 import { VirtualClock, instant } from '../../../packages/core/clock.ts';
 import { getScenario, scenarios, sourceFacts } from './fixtures.ts';
@@ -28,7 +29,7 @@ export function evaluateScenario(id: ScenarioId, variant: Variant, policyOverrid
   const evidence = [...facts.observations.map(o => o.id), ...facts.coverage.map(c => c.id)];
   const assertions: AssertionResult[] = [], findings: Finding[] = [];
   const metrics: RunReport['metrics'] = {};
-  const fullCoverage = facts.coverage.every(c => c.status === 'complete' && c.pagination === 'exhausted');
+  const fullCoverage = facts.coverage.length > 0 && facts.coverage.every(isCompleteCapture);
   const faulty = variant === 'faulty';
   const assertion = (key: string, title: string, expected: string, observed: string, sufficient: boolean, reason: string) => {
     assertions.push({ id: key, title, expected, observed, status: sufficient ? expected === observed ? 'PASS' : 'FAIL' : 'INCONCLUSIVE', reason, evidence });
