@@ -57,6 +57,8 @@ The implemented checks cover order presence, fulfillment quantities and deadline
 
 **A scenario can pass because it correctly detects an expected operational problem.** Findings describe supported operational facts. Assertion verdicts judge whether an expectation was met. A missing-order scenario can therefore have a supported missing-order finding and passing assertions.
 
+The Node evaluator uses a Lean-generated decision table for connector completion assertions. PASS requires a single agreed completion value from the supplied outcomes, a conclusive fulfillment calculation with the same value, and a matching scenario expectation. Missing outcomes, conflicting outcomes and unsupported quantities produce **INCONCLUSIVE**. The snapshot gate and the browser exercise also use the generated requirement for complete coverage and exhausted pagination. The proof assumes the capture facts, source identity, timestamps and normalized records supplied to the evaluator. [Evidence admission proof](formal/EvidenceAdmission.lean)
+
 Missing, stale, ambiguous, or incomplete evidence can make a result **INCONCLUSIVE**. Coverage and mappings are caller declarations. Agreement between records does not prove physical stock accuracy, and passing assertions do not certify a connector.
 
 ## Quick start

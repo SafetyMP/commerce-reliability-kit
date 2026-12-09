@@ -1,3 +1,4 @@
+import { completionVerdicts, isCompleteCapture } from './evidence-admission.ts';
 import { scenarioAssertion } from './assertions.ts';
 import { Context, result, RULE_VERSION } from './context.ts';
 import { VirtualClock } from './clock.ts';
@@ -63,16 +64,12 @@ export function evaluate(input: Scenario | Evidence, options: EvaluateOptions = 
     const check = checks.find(c => c.id === 'fulfillment.quantities:' + a.target);
     const supplied = outcomes.filter(o => `${o.sourceId}/${o.orderId}` === a.target);
     const observed = new Set(supplied.map(o => o.completed));
-    let status: Result['status'] = 'INCONCLUSIVE', reason = 'missing_external_outcome';
-    if (observed.size > 1) reason = 'conflicting_external_outcomes';
-    else if (observed.size === 1) {
-      if (!check || check.status === 'INCONCLUSIVE' || check.status === 'NOT APPLICABLE' || typeof check.details.completed !== 'boolean') reason = 'insufficient_fulfillment_evidence';
-      else {
-        const completed = supplied[0]!.completed;
-        status = completed === a.expectedCompleted && completed === check.details.completed ? 'PASS' : 'FAIL';
-        reason = status === 'PASS' ? 'completion_matches_obligation' : 'completion_contradicts_obligation_or_expectation';
-      }
-    }
+    const seen = observed.size === 0 ? 'missing' : observed.size > 1 ? 'conflicting'
+      : observed.has(true) ? 'complete' : 'incomplete';
+    const supported = check?.status === 'PASS' || check?.status === 'FAIL';
+    const evidenceState = !supported || typeof check.details.completed !== 'boolean' ? 'unknown'
+      : check.details.completed ? 'complete' : 'incomplete';
+    const [status, reason] = completionVerdicts[seen][evidenceState][a.expectedCompleted ? 'complete' : 'incomplete'];
     integrationAssertions.push({ ...result(a.id, status, reason, [...(check?.evidence ?? []), ...supplied.map(o => o.id)]), required: a.required,
       expected: `completed=${a.expectedCompleted}`, observed: supplied.length ? [...observed].map(v => `completed=${v}`).join(', ') : 'No outcome supplied', details: { target: a.target } });
   }
@@ -91,7 +88,7 @@ export function evaluate(input: Scenario | Evidence, options: EvaluateOptions = 
     schemaVersion: '1.1.0',
     manifest: { toolVersion: '0.1.0', schemaVersion: '1.1.0', scenarioId: scenario?.id ?? 'capture', scenarioVersion: scenario?.version ?? '1.0.0', ruleVersion: RULE_VERSION, importerVersion: 'normalized-1.1.0', profileVersion: evidence.policy.version, mappingVersions: [...new Set(evidence.mappings.map(m => m.version))].sort(), inputHash: hash({ evidence, scenario: scenario ? { ...scenario, evidence: undefined } : null }), policyHash: hash(evidence.policy), evaluationTime: clock.now(), mode, reproductionCommand: options.reproductionCommand ?? 'Re-evaluate the same normalized inputs with the manifest evaluationTime and mode.' },
     findings, checks, assertions, integrationAssertions,
-    summary: { diagnostics: counts(checks), assertions: counts(assertions), integrationAssertions: counts(integrationAssertions), coverage: { total: evidence.coverage.length, complete: evidence.coverage.filter(c => c.status === 'complete' && c.pagination === 'exhausted').length, declared: evidence.coverage.length }, exitCode: mode === 'analyze' ? (checks.length && checks.every(c => c.status !== 'INCONCLUSIVE') ? 0 : 2) : exitCode(assertions) },
+    summary: { diagnostics: counts(checks), assertions: counts(assertions), integrationAssertions: counts(integrationAssertions), coverage: { total: evidence.coverage.length, complete: evidence.coverage.filter(isCompleteCapture).length, declared: evidence.coverage.length }, exitCode: mode === 'analyze' ? (checks.length && checks.every(c => c.status !== 'INCONCLUSIVE') ? 0 : 2) : exitCode(assertions) },
     sources: [...evidence.sources].sort((a, b) => a.id.localeCompare(b.id)), policy: evidence.policy, outcomes: [...outcomes].sort((a, b) => a.id.localeCompare(b.id)),
     coverage: [...evidence.coverage].sort((a, b) => a.id.localeCompare(b.id)), observations: ctx.observations, transformations: [...evidence.mappings].sort((a, b) => a.id.localeCompare(b.id)),
     assumptions: scenario?.assumptions ?? ['Coverage and mapping declarations are supplied by the caller.'],
