@@ -14,6 +14,25 @@ test('review: unrelated shipment location scope cannot establish exact fulfillme
   assert.equal(report.assertions[0]!.status, 'INCONCLUSIVE');
 });
 
+test('a shipment cannot establish a completed handoff after its own capture', () => {
+  const s = fixture('label-deadline');
+  const capture = time('10:09');
+  setCaptureTime(s.evidence.coverage.find(c => c.resource === 'shipments')!, capture);
+  const shipments = s.evidence.observations.filter((o): o is ShipmentObservation => o.entityType === 'shipment');
+  for (const shipment of shipments) {
+    shipment.observedAt = capture;
+    shipment.fields.milestone = 'handed_off';
+    shipment.fields.milestoneTime = time('10:10');
+  }
+  const decisions = () => evaluate(s).checks.filter(c =>
+    c.id === 'fulfillment.quantities:shop/A' || c.id === 'fulfillment.deadline:shop/A');
+  assert.deepEqual(decisions().map(c => [c.status, c.reason]), [
+    ['INCONCLUSIVE', 'milestone_after_capture'], ['INCONCLUSIVE', 'milestone_after_capture'],
+  ]);
+  for (const shipment of shipments) shipment.fields.milestoneTime = capture;
+  assert.deepEqual(decisions().map(c => c.status), ['PASS', 'PASS']);
+});
+
 test('review: fresh pre-deadline snapshot cannot prove a missed deadline', () => {
   const s = fixture('label-deadline');
   setCaptureTime(s.evidence.coverage.find(c => c.resource === 'shipments')!, time('10:09'));
