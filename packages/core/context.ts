@@ -1,4 +1,5 @@
 import { isCompleteCapture } from './evidence-admission.ts';
+import { milestoneTimeIssue } from './milestone-clock.ts';
 import { instant } from './clock.ts';
 import { canonical } from './validation.ts';
 import type { Coverage, Evidence, Finding, Mapping, Observation, Resource, Result, Status } from './types.ts';
@@ -48,7 +49,10 @@ export class Context {
   coverages(sourceId: string, resource: Resource): Coverage[] { return this.coverageByResource.get(`${sourceId}/${resource}`) ?? []; }
   snapshot(o: Observation): Coverage { return this.coverages(o.sourceId, resourceOf(o)).find(c => c.snapshotId === o.snapshotId)!; }
   temporal(o: Observation): string | undefined {
-    if ([o.observedAt, o.eventTime, o.updatedTime, ...(o.entityType === 'shipment' ? [o.fields.milestoneTime] : [])].some(t => t !== undefined && instant(t) > this.now)) return 'future_evidence';
+    if ([o.observedAt, o.eventTime, o.updatedTime].some(t => t !== undefined && instant(t) > this.now)) return 'future_evidence';
+    if (o.entityType === 'shipment' && o.fields.milestoneTime !== undefined) {
+      return milestoneTimeIssue(instant(o.fields.milestoneTime), instant(o.observedAt), this.now);
+    }
     return undefined;
   }
   freshness(c: Coverage): string | undefined {

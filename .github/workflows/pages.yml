@@ -39,6 +39,7 @@ jobs:
           sudo apt-get install -y elan
           lean -DwarningAsError=true --run formal/Fulfillment.lean
           lean -DwarningAsError=true --run formal/EvidenceAdmission.lean
+          lean -DwarningAsError=true --run formal/MilestoneClock.lean
       - name: Check toolkit
         run: |
           npm run check
