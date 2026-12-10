@@ -1,5 +1,10 @@
 # CLI and library guide
 
+## Paste a fulfillment handoff into the next shift’s ticket
+
+`node dist/packages/cli/index.js demo partial-shipment --format handoff` prints one note per evaluated fulfillment scope, with its evaluation time, cited record IDs, and next owner. The same output format works with `analyze` on normalized captured evidence and the required `--at`. An inconclusive result does not contain an exact balance. Treat output as sensitive if your source IDs describe customer orders. JSON, HTML, and JUnit outputs and CI exit codes are unchanged.
+
+
 Build from the repository root as described in [development](development.md). All examples below run from that root. Create a first report with `node dist/packages/cli/index.js demo partial-shipment --output ./first-report` before comparing it. Output creation is exclusive: choose a new directory each time.
 
 ## Three workflows

@@ -719,3 +719,6 @@ details > p {
   .scenario-verdict { display: block; }
   .scenario-verdict .status { display: block; }
 }
+
+.desk-note { display: grid; gap: .4rem; }
+.desk-note textarea { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; padding: .7rem; font: inherit; }

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { evaluate, validateEvidence, validateOutcome, validateScenario } from '../core/index.ts';
 import { parseJSON, readJSON, readText } from '../core/validation.ts';
 import { renderHTML, renderJUnit } from '../report/index.ts';
+import { handoffBalance, renderFulfillmentHandoff } from '../core/handoff.ts';
 import { compareReports } from '../report/compare.ts';
 import { importCapture } from '../importers/index.ts';
 import { validateReport } from '../core/validation.ts';
@@ -27,6 +28,16 @@ function outcomes(path: string): Outcome[] {
 function output(report: Report, format: string): string {
   if (format === 'html') return renderHTML(report);
   if (format === 'junit') return renderJUnit(report);
+  if (format === 'handoff') {
+    const checks = report.checks.filter(check => check.id.startsWith('fulfillment.quantities:'));
+    return checks.length ? checks.map(check => renderFulfillmentHandoff({
+      order: check.id.slice('fulfillment.quantities:'.length),
+      at: report.manifest.evaluationTime,
+      refs: check.evidence,
+      balance: check.status === 'PASS' || check.status === 'FAIL' ? handoffBalance(check.details) : null,
+      synthetic: report.manifest.mode === 'demo',
+    })).join('\n') : 'No fulfillment quantity check was evaluated; no balance can be reported.\n';
+  }
   if (format !== 'json') throw new Error('Unsupported format');
   return JSON.stringify(report, null, 2) + '\n';
 }
@@ -65,7 +76,7 @@ export function main(args: string[]): number {
   if (options.has('--capture') && command !== 'assert') throw new Error('External captures require assertion mode');
   if (options.has('--profile') && !['analyze', 'validate'].includes(command) && !(command === 'assert' && options.has('--capture'))) throw new Error('Profiles require capture mode');
   const format = options.get('--format') ?? 'json';
-  if (!['json', 'html', 'junit'].includes(format)) throw new Error('Invalid format');
+  if (!['json', 'html', 'junit', 'handoff'].includes(format)) throw new Error('Invalid format');
   let input: unknown;
   if (command === 'demo') {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(target)) throw new Error('Invalid demo name');

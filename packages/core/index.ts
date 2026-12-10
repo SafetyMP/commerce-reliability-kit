@@ -1,3 +1,4 @@
+export { handoffBalance, renderFulfillmentHandoff } from './handoff.ts';
 import { completionVerdicts, isCompleteCapture } from './evidence-admission.ts';
 import { scenarioAssertion } from './assertions.ts';
 import { Context, result, RULE_VERSION } from './context.ts';

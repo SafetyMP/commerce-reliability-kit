@@ -2,7 +2,7 @@
 
 Mina needs five lamps before her café opens tonight. North Quay’s checkout shows the order, packing knows what went into the carton, and Jo at the service desk has one shipping notice. What can Jo promise without interrupting the packing bench?
 
-The kit gives Jo and a connector engineer a common piece of evidence. It matches shipment quantities to the ordered line and records how much of the shipment feed was captured. Jo can explain what the records cover. The engineer can replay the same order against a changed completion rule, including a version with a missing page. [Follow the order into the code](#follow-jos-order-into-the-code)
+The kit gives Jo and a connector engineer a shared shift handoff. It reconciles shipment quantities against the ordered line and says what the captured records cover. A missing shipment page means no exact open balance. Jo can give the next shift an evidence-backed note; engineering can replay the same kind of failure in CI. This is not an order manager, carrier tracker, or delivery promise. [Follow Jo’s order into the code](#follow-jos-order-into-the-code)
 
 An ecommerce operations manager could compare four weeks of similar inquiries handled manually, with a connector test, or with the shared report. Time the desk and packing work, count reopened tickets, and include the cost of maintaining the check before funding a rollout. [Open Jo’s case](https://safetymp.github.io/commerce-reliability-kit/#case)
 
@@ -29,7 +29,7 @@ Start with a synthetic case before adapting a test to your own normalized eviden
 
 The [browser demo](https://safetymp.github.io/commerce-reliability-kit/) needs no installation, account, API key, or backend. Its records are synthetic, and it has no telemetry or analytics.
 
-Open Jo’s order file, choose a reply and replay it with a missing shipment page. Later, the pickup desk must decide how many loaner lamps to list online while the café and other shoppers compete for the same stock. Try another listing and inspect who can collect. [Try the case](https://safetymp.github.io/commerce-reliability-kit/#case) · [Loaner inventory replay](apps/demo/src/StockProbe.tsx)
+Open Jo’s order file, choose a reply and replay the shift handoff with a missing shipment page. Later, the pickup desk must decide how many loaner lamps to list online while the café and other shoppers compete for the same stock. Try another listing and inspect who can collect. [Try the case](https://safetymp.github.io/commerce-reliability-kit/#case) · [Loaner inventory replay](apps/demo/src/StockProbe.tsx)
 
 ![Mina’s opening-night request and the five café tables](docs/assets/fulfillment-case.jpg)
 
@@ -74,6 +74,14 @@ npm ci --ignore-scripts
 npm run build
 node dist/packages/cli/index.js demo partial-shipment --output ./my-first-report
 ```
+
+For a plain-text support handoff sourced from the same evaluated evidence:
+
+```bash
+node dist/packages/cli/index.js demo partial-shipment --format handoff
+```
+
+This CLI fixture is different from Mina’s browser order. Both use the same handoff formatter. The note is not a delivery confirmation, and the selected format does not change the CLI exit code.
 
 Open `my-first-report/report.html`. The same directory contains JSON and JUnit reports. Existing report files are never overwritten; choose a new output directory when repeating the command.
 

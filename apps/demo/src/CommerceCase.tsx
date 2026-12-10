@@ -1,3 +1,4 @@
+import { renderReportHandoff } from './handoff.ts';
 import { useRef, type RefObject } from 'react';
 import { evaluateScenario } from './evaluator.ts';
 import { StockProbe, type Offer, type StockPacket, replay, stockCapture } from './StockProbe.tsx';
@@ -173,6 +174,14 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
       </div>
       </div>
     </section>
+
+    {action && <section className="scenario-check" aria-labelledby="desk-note-heading">
+      <h2 id="desk-note-heading">What Jo can hand to the next shift</h2>
+      <p>Use the order records, not the connector’s status or the reply you picked. Try the missing page below and watch the handoff change.</p>
+      <label className="desk-note">Shift handoff (select and copy)
+        <textarea readOnly rows={8} value={renderReportHandoff(report)} />
+      </label>
+    </section>}
 
     {action && <>
     <section className="scenario-check" aria-labelledby="scenario-heading">
