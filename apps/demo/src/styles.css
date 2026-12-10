@@ -719,3 +719,11 @@ details > p {
   .scenario-verdict { display: block; }
   .scenario-verdict .status { display: block; }
 }
+
+.desk-note { display: grid; gap: .4rem; }
+.desk-note textarea { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; padding: .7rem; font: inherit; }
+
+.dispatch-brief .primary, .handoff-download { margin-block-start: 1rem; }
+.handoff-download { display: inline-flex; align-items: center; min-height: 44px; }
+.case-sponsor { margin: 1.25rem 0; }
+.case-sponsor summary, .merchant-handoffs summary { min-height: 44px; padding-block: .55rem; cursor: pointer; font-weight: 650; }

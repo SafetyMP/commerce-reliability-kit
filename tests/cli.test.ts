@@ -72,3 +72,26 @@ test('assert evaluates supplied capture observations and outcomes under the unch
     assert.throws(() => evaluate(s, { observedEvidence: capture }));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('CLI handoff names the scoped order, evidence and next owner without promising delivery', () => {
+  const run = cli('demo', 'partial-shipment', '--format', 'handoff');
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /shop\/A/);
+  assert.match(run.stdout, /4 units recorded at handoff; 6 units still open/);
+  assert.match(run.stdout, /References:/);
+  assert.match(run.stdout, /Next: Fulfillment/);
+  assert.match(run.stdout, /does not establish delivery/);
+});
+
+test('CLI handoff does not print a balance for incomplete evidence', () => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'commerce-handoff-')));
+  try {
+    const s = fixture('partial-shipment'); s.evidence.coverage[1]!.status = 'partial';
+    const path = join(dir, 'capture.json'); writeFileSync(path, JSON.stringify(s.evidence));
+    const run = cli('analyze', path, '--at', s.evaluationTime, '--format', 'handoff');
+    assert.equal(run.status, 2, run.stderr);
+    assert.match(run.stdout, /Exact handoff balance is not established/);
+    assert.doesNotMatch(run.stdout, /units still open/);
+    assert.match(run.stdout, /Next: Integration owner/);
+  } finally { rmSync(dir, {recursive:true,force:true}); }
+});
