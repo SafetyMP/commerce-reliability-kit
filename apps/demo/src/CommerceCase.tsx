@@ -84,6 +84,7 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
   const allocation = offer === null ? null : replay(stockCapture(stock), offer, 3, 8);
   const report = evaluateScenario('partial-shipment', variant);
   const assertion = report.assertions[0]!;
+  const shiftNote = action ? renderReportHandoff(report) : '';
   const decision = action ? supportDecision(report, action) : null;
   const { ordered, canceled } = report.metrics;
   const result = pilotValue(values);
@@ -101,8 +102,12 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
       <div className="dispatch-brief">
         <p className="dispatch-kicker">North Quay Lighting · A fictional merchant case</p>
         <h1 id="case-heading" ref={heading} tabIndex={-1}>Five tables before the doors open</h1>
-        <p>North Quay Lighting sells lamps online and from a pickup counter. One packing crew serves both. Jo runs the service desk, where a question from an online customer lands even when the answer is tucked inside a carton.</p>
+        <p>North Quay Lighting sells lamps online and from a pickup counter. One packing crew serves both. Jo runs the service desk and must decide what she can tell Mina before the café opens.</p>
         <p>At six tonight, Mina opens her neighborhood café for its first dinner service. She ordered a rechargeable lamp for each of five tables. This morning North Quay sent her one shipping notice.</p>
+        <button type="button" className="primary" onClick={() => {
+          onOpen();
+          requestAnimationFrame(() => evidenceHeading.current?.focus());
+        }}>Read Jo’s order file <span aria-hidden="true">↓</span></button>
       </div>
       <figure className="cafe-note">
         <figcaption>Dinner service · Opening night</figcaption>
@@ -111,7 +116,8 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
         <p>Mina · Café owner</p>
       </figure>
     </section>
-    <section className="merchant-handoffs" aria-labelledby="merchant-flow">
+    <details className="merchant-handoffs">
+      <summary>How the merchant works today</summary>
       <h2 id="merchant-flow">How an order moves through North Quay</h2>
       <ol className="handoff-steps">
         <li><h3>Checkout</h3><p>A customer pays online. The shop records the items and quantities on one order and sends a pick list to the packing bench.</p></li>
@@ -128,11 +134,7 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
           <p>At 10 minutes of Jo’s time and 8 minutes of a packer’s time per inquiry, ten inquiries use <strong>3 staff-hours</strong>. That’s an illustrative shift, before counting any second calls.</p>
         </div>
       </div>
-      <button type="button" className="primary" onClick={() => {
-        onOpen();
-        requestAnimationFrame(() => evidenceHeading.current?.focus());
-      }}>Read Jo’s order file <span aria-hidden="true">↓</span></button>
-    </section>
+    </details>
     {opened && <>
     <section className="record-section" aria-labelledby="evidence-heading">
       <p className="dispatch-kicker">Morning shift · Order {report.metrics.order}</p>
@@ -175,14 +177,6 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
       </div>
     </section>
 
-    {action && <section className="scenario-check" aria-labelledby="desk-note-heading">
-      <h2 id="desk-note-heading">What Jo can hand to the next shift</h2>
-      <p>Use the order records, not the connector’s status or the reply you picked. Try the missing page below and watch the handoff change.</p>
-      <label className="desk-note">Shift handoff (select and copy)
-        <textarea readOnly rows={8} value={renderReportHandoff(report)} />
-      </label>
-    </section>}
-
     {action && <>
     <section className="scenario-check" aria-labelledby="scenario-heading">
       <p className="dispatch-kicker">Commerce Reliability Kit · Scenario-based integration testing</p>
@@ -207,6 +201,16 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
       </div>
       <a href={technicalHref}>Trace this check in the technical workspace</a>
     </section>
+    <section className="scenario-check" aria-labelledby="desk-note-heading">
+      <h2 id="desk-note-heading">What Jo can hand to the next shift</h2>
+      <p>This draft follows the packing evidence, not the reply you chose. It is for the next shift, not a promise to the customer.</p>
+      <label className="desk-note">Shift handoff (select and copy)
+        <textarea readOnly rows={8} value={shiftNote} />
+      </label>
+      <a className="secondary handoff-download" download="north-quay-synthetic-shift-note.txt" href={`data:text/plain;charset=utf-8,${encodeURIComponent(shiftNote)}`}>Download shift handoff</a>
+    </section>
+
+    <details className="case-sponsor"><summary>Explore stock allocation and the sponsor decision</summary>
     <StockProbe packet={stock} offer={offer} selectPacket={selectStock} selectOffer={selectOffer}
       lead={action === 'close' ? 'Mina calls back after her ticket closes.' : action === 'confirm' ? 'Mina calls while packing checks the handoff.' : 'Jo calls Mina as promised.'} />
     {offer !== null && <section className="case-investment" aria-labelledby="pilot-heading">
@@ -219,7 +223,7 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
       </div>
       <div className="pilot-sheet">
         <h3>Minutes saved per review</h3>
-        <div role="group" className="support-actions" aria-label="Try a measured time saving">
+        <div role="group" className="support-actions" aria-label="Try an assumed time saving">
           {[10, 15].map(n => <button type="button" key={n} aria-pressed={values.minutes === String(n)} onClick={() => onValues({...values, minutes: String(n)})}>{n} minutes saved</button>)}
         </div>
         <div className="pilot-result" aria-live="polite">{result ? <>
@@ -256,6 +260,7 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
     </section>
       </div>
     </section>}
+    </details>
     </>}
     {!action && <a className="secondary technical-cta" href={technicalHref}>Trace this order in the technical workspace</a>}
     <details className="case-sources"><summary>Evidence behind the case</summary>

@@ -26,8 +26,8 @@ hook.deregister();
 
 test('a new visit establishes the café and the merchant before revealing the order or a solution', () => {
   const html = renderToStaticMarkup(createElement(App));
-  const opening = ['Five tables before the doors open', 'first dinner service', 'How an order moves through North Quay',
-    '<h3>Checkout</h3>', '<h3>Packing</h3>', '<h3>Support</h3>', '3 staff-hours', 'Read Jo’s order file'];
+  const opening = ['Five tables before the doors open', 'first dinner service', 'Read Jo’s order file', 'How an order moves through North Quay',
+    '<h3>Checkout</h3>', '<h3>Packing</h3>', '<h3>Support</h3>', '3 staff-hours'];
   let previous = -1;
   for (const label of opening) {
     const position = html.indexOf(label);

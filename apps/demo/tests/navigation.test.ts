@@ -97,6 +97,10 @@ test('selected reply opens the stock decision and carries its consequences into 
       const html = renderToStaticMarkup(createElement(App));
       assert(html.includes(expected!), hash);
       assert(!html.includes(hidden!), hash);
+      if (hash.startsWith('#case') && hash.includes('response=')) {
+        assert.match(html, /Download shift handoff/);
+        assert.match(html, /Explore stock allocation and the sponsor decision/);
+      }
     }
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'window', descriptor); else Reflect.deleteProperty(globalThis, 'window');
