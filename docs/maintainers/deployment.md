@@ -4,7 +4,7 @@ The confirmed repository is [SafetyMP/commerce-reliability-kit](https://github.c
 
 ## Validation and promotion
 
-[The workflow](../.github/workflows/pages.yml) validates pushes to main, pull requests targeting main, and manual dispatches. It installs both lockfiles with `npm ci --ignore-scripts`, checks root types, runs product and portable contract tests, builds the toolkit, tests the demo, runs its gate, checks publication files, then typechecks/builds the demo and checks the output. No lint script exists. Node 22.23.2 and the existing npm lockfiles/toolchain are retained.
+[The workflow](../../.github/workflows/pages.yml) validates pushes to main, pull requests targeting main, and manual dispatches. It installs both lockfiles with `npm ci --ignore-scripts`, checks root types, runs product and portable contract tests, builds the toolkit, tests the demo, runs its gate, checks publication files, then typechecks/builds the demo and checks the output. No lint script exists. Node 22.23.2 and the existing npm lockfiles/toolchain are retained.
 
 PR validation uses `/commerce-reliability-kit/` without calling the Pages API. Only a push or manual dispatch **on main** reads `configure-pages` metadata, uploads, and deploys. Other manual refs validate only. Metadata `base_path` is normalized to a trailing slash; an empty root/custom-domain path becomes `/`. Vite also accepts `PAGES_BASE_PATH` or CLI `--base`; its local default is `./`. Never guess a new repository or custom-domain base.
 
@@ -43,4 +43,4 @@ Official deployment/community references were retrieved by the coordinator on **
 - [Healthy contribution guidance](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions)
 - [Private vulnerability reporting configuration](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository)
 
-The coordinator verified official release tags and commit SHAs for checkout v7.0.1, setup-node v7.1.0, configure-pages v6.0.0, upload-pages-artifact v5.0.0, and deploy-pages v5.0.1. Those immutable revisions are recorded in the workflow. Documentation samples differ in action versions; future upgrades require fresh verification. Historical product research dates in [SOURCES.md](SOURCES.md) are preserved and are not deployment-tool version cutoffs.
+The coordinator verified official release tags and commit SHAs for checkout v7.0.1, setup-node v7.1.0, configure-pages v6.0.0, upload-pages-artifact v5.0.0, and deploy-pages v5.0.1. Those immutable revisions are recorded in the workflow. Documentation samples differ in action versions; future upgrades require fresh verification. Historical product research dates in [SOURCES.md](../SOURCES.md) are preserved and are not deployment-tool version cutoffs.

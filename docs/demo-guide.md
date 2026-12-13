@@ -20,4 +20,4 @@ The technical workspace carries the order packet, reply, loaner record and listi
 
 The technical bookmark preserves those selections, the active stage and the saved comparison run. Worksheet edits and the funding choice last for the visit. The former scenario-library, workbench, report and comparison bookmarks resolve to this compact workspace.
 
-[Shopify inventory definitions](https://help.shopify.com/en/manual/products/inventory/fundamentals/inventory-states) · [Local development](development.md) · [Architecture](architecture.md)
+[Shopify inventory definitions](https://help.shopify.com/en/manual/products/inventory/fundamentals/inventory-states) · [Local development](maintainers/development.md) · [Architecture](architecture.md)
