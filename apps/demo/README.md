@@ -12,4 +12,4 @@ npm --prefix apps/demo run build
 npm --prefix apps/demo run preview
 ```
 
-[Case walkthrough](../../docs/demo-guide.md) · [Development checks](../../docs/development.md) · [Architecture](../../docs/architecture.md) · [Pages guide](../../docs/deployment.md)
+[Case walkthrough](../../docs/demo-guide.md) · [Development checks](../../docs/maintainers/development.md) · [Architecture](../../docs/architecture.md) · [Pages guide](../../docs/maintainers/deployment.md)

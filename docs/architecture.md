@@ -7,3 +7,13 @@ The core separates supported diagnostics/findings from scenario assertions and b
 The public React case uses the partial-shipment browser fixture. Its compact technical workspace compares the selected case with two saved evaluator reports for the same order. The URL carries the selected packet, support action, stage, comparison run, loaner stock packet and listing limit. Worksheet inputs and the sponsor’s decision stay in session memory. The business case replays separate checked-in inventory fixtures against a fictional queue of counter pickups, online requests and two café loaners. The technical view reads the same inventory selection. The browser writes no orders or inventory.
 
 The application uses local assets and in-memory state. Vite produces the Pages artifact in `apps/demo/dist`. For the evidence model’s boundaries, see [limitations](limitations.md), [compatibility](COMPATIBILITY.md), and [governance](../GOVERNANCE.md).
+
+## What the Lean checks cover
+
+| Model | Rule checked | Boundary |
+| --- | --- | --- |
+| [Fulfillment](../formal/Fulfillment.lean) | The remaining quantity is zero exactly when every line meets its obligation. Extra units on another line cannot make up a shortfall. | The proof uses natural numbers. TypeScript checks safe integers, reversals and shipment identity. |
+| [Evidence admission](../formal/EvidenceAdmission.lean) | A completion assertion needs one agreed outcome, a conclusive calculation and agreement with the expectation to pass. Snapshot checks require complete coverage and exhausted pagination. | The caller declares identity, coverage and normalized records. The evaluator cannot independently verify those declarations. |
+| [Milestone clock](../formal/MilestoneClock.lean) | The milestone must occur by the atomic capture, and the capture by evaluation, before the Node evaluator credits the shipment. | Timestamps come from the caller. A handoff record alone cannot establish delivery. |
+
+The validators and TypeScript emitters sit outside the arithmetic proof. Compare the [runtime tests](../tests/fulfillment.test.ts) with the [proof checks](maintainers/development.md#check-the-generated-rules) when changing the evaluator.

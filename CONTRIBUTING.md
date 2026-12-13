@@ -1,6 +1,6 @@
 # Contributing
 
-Use Node 22.23.2 and npm 10. Install locked dependencies with `npm ci --ignore-scripts` and `npm --prefix apps/demo ci --ignore-scripts`. Follow [development](docs/development.md) for the complete check and build commands. No lint check is currently configured. Submit focused pull requests explaining the problem and verification.
+Use Node 22.23.2 and npm 10. Install locked dependencies with `npm ci --ignore-scripts` and `npm --prefix apps/demo ci --ignore-scripts`. Follow [development](docs/maintainers/development.md) for the complete check and build commands. No lint check is currently configured. Submit focused pull requests explaining the problem and verification.
 
 ## Scenarios and semantic changes
 
@@ -14,6 +14,6 @@ For semantic disagreements, open a scenario proposal with competing interpretati
 
 Recreate the smallest causal example with invented identifiers, quantities, and timestamps. Do not upload raw customer exports, credentials, personal information, merchant names, addresses, tokens, or private URLs. Inspect free text and generated reports. Pseudonymizing a customer export is not enough. Document provenance and license of borrowed material; do not copy upstream fixtures without license review.
 
-Before review, run root typecheck, tests and build, demo tests/typecheck/build, portable gates, and publication checks in [development](docs/development.md). Record actual outcomes and limitations. Correctness changes need a reasoned oracle separate from evaluator output and an independent reviewer; if one is unavailable, leave review pending. Semantic changes need compatibility and version notes. Preserve user edits and useful tests.
+Before review, run root typecheck, tests and build, demo tests/typecheck/build, portable gates, and publication checks in [development](docs/maintainers/development.md). Record actual outcomes and limitations. Correctness changes need a reasoned oracle separate from evaluator output and an independent reviewer; if one is unavailable, leave review pending. Semantic changes need compatibility and version notes. Preserve user edits and useful tests.
 
 Contributions are accepted under Apache-2.0; contributors retain copyright. Preserve third-party notices. Follow the [code of conduct](CODE_OF_CONDUCT.md) and [governance](GOVERNANCE.md). Core fixes and scenarios remain open and independently useful; commercial participation buys no favorable verdict.

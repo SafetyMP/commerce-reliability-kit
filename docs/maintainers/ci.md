@@ -1,6 +1,6 @@
 # CI and local installation checks
 
-The [Pages workflow](../.github/workflows/pages.yml) installs both lockfiles, checks types, runs toolkit/frontend tests and portable gates, builds, and inspects public files and the static artifact. See [development](development.md) for commands and [deployment](deployment.md) for promotion rules. No lint command is configured.
+The [Pages workflow](../../.github/workflows/pages.yml) installs both lockfiles, checks types, runs toolkit/frontend tests and portable gates, builds, and inspects public files and the static artifact. See [development](development.md) for commands and [deployment](deployment.md) for promotion rules. No lint command is configured.
 
 For user-owned integration CI, build first and supply actual normalized outcomes:
 
