@@ -1,7 +1,7 @@
 import { isCompleteCapture } from './evidence-admission.ts';
 import { milestoneTimeIssue } from './milestone-clock.ts';
 import { instant } from './clock.ts';
-import { canonical } from './validation.ts';
+import { canonical } from './canonical.ts';
 import type { Coverage, Evidence, Finding, Mapping, Observation, Resource, Result, Status } from './types.ts';
 
 export const sorted = (values: string[]): string[] => [...new Set(values)].sort();

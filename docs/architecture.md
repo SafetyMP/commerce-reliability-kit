@@ -6,6 +6,8 @@ The core separates supported diagnostics/findings from scenario assertions and b
 
 The public React case uses the partial-shipment browser fixture. Its compact technical workspace compares the selected case with two saved evaluator reports for the same order. The URL carries the selected packet, support action, stage, comparison run, loaner stock packet and listing limit. Worksheet inputs and the sponsor’s decision stay in session memory. The business case replays separate checked-in inventory fixtures against a fictional queue of counter pickups, online requests and two café loaners. The technical view reads the same inventory selection. The browser writes no orders or inventory.
 
+The [carton replay](../apps/demo/src/carton.ts) builds normalized synthetic evidence from the partial shipment. It runs the toolkit’s [fulfillment rule](../packages/core/rules.ts) directly. The browser can reuse this logic because [canonical serialization](../packages/core/canonical.ts) has no dependency on the file system. Node handles external input validation and hashing. The [replay tests](../apps/demo/tests/carton.test.ts) check the exported capture against the Node evaluator for both arrival orders, complete and partial pages, corrections, conflicting counts at the same time, duplicate deliveries and voids. These tests do not prove that a real connector can retrieve or normalize its source data.
+
 The application uses local assets and in-memory state. Vite produces the Pages artifact in `apps/demo/dist`. For the evidence model’s boundaries, see [limitations](limitations.md), [compatibility](COMPATIBILITY.md), and [governance](../GOVERNANCE.md).
 
 ## What the Lean checks cover

@@ -4,12 +4,14 @@ import {
   initialAssumptions,
   type SupportAction,
 } from "./CommerceCase.tsx";
+import { CartonReplay } from "./CartonReplay.tsx";
+import { type ReplayOptions, readReplay } from "./carton.ts";
 import { TechnicalTrace, type Stage, type Trial } from "./TechnicalTrace.tsx";
 import type { Offer, StockPacket } from "./StockProbe.tsx";
 import type { Variant } from "./types.ts";
 import { initialView, observeHash, skipToMain } from "./navigation.ts";
 
-type Selection = {
+type Selection = ReplayOptions & {
   variant: Variant;
   action: SupportAction | null;
   opened: boolean;
@@ -25,6 +27,7 @@ function readHash(hash: string): Selection {
     s = q.get("stage");
   const offer = q.get("offer");
   return {
+    ...readReplay(q),
     opened: q.has("opened") || q.has("response") || q.has("packet"),
     stock: q.get("stock") === "count" ? "count" : "inspection",
     offer: offer === "3" || offer === "5" || offer === "6" ? Number(offer) as Offer : null,
@@ -40,6 +43,9 @@ function link(view: string, state: Selection) {
     stage: state.stage,
     trial: state.trial,
   });
+  if (state.revision !== "correction") query.set("revision", state.revision);
+  if (state.reversed) query.set("reverse", "1");
+  if (state.missing) query.set("missing", "1");
   if (state.opened) query.set("packet", state.variant);
   if (state.offer !== null) query.set("offer", String(state.offer));
   if (state.action) query.set("response", state.action);
@@ -85,7 +91,9 @@ export function App() {
         </div>
       </nav>
       <main id="main" ref={main} tabIndex={-1}>
-        {view === "case" ? (
+        {view === "replay" ? (
+          <CartonReplay options={selected} onChange={change} />
+        ) : view === "case" ? (
           <CommerceCase
             heading={heading}
             variant={selected.variant}
@@ -100,6 +108,7 @@ export function App() {
             onAction={(action) => change({ action })}
             values={values}
             onValues={setValues}
+            replayHref={link("replay", selected)}
             technicalHref={link("technical", { ...selected, stage: selected.action ? "handoff" : "capture" })}
             investment={investment}
             onInvestment={setInvestment}

@@ -1,7 +1,7 @@
 import { lineBalance } from './line-balance.ts';
 import { instant } from './clock.ts';
 import { Context, finding, keyOf, resolveRevision, result, sorted } from './context.ts';
-import { canonical } from './validation.ts';
+import { canonical } from './canonical.ts';
 import type { Coverage, Finding, InventoryObservation, OrderObservation, Result, ShipmentObservation } from './types.ts';
 
 export interface RuleOutput { checks: Result[]; findings: Finding[] }
