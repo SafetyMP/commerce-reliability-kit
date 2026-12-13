@@ -723,7 +723,13 @@ details > p {
 .desk-note { display: grid; gap: .4rem; }
 .desk-note textarea { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; padding: .7rem; font: inherit; }
 
-.dispatch-brief .primary, .handoff-download { margin-block-start: 1rem; }
-.handoff-download { display: inline-flex; align-items: center; min-height: 44px; }
+.dispatch-brief .primary {
+  min-height: 44px;
+  background: #ffdebc;
+  border-color: #ffdebc;
+  color: #3f2c23;
+}
+.dispatch-brief .primary:hover { background: #fff6e7; }
+.handoff-download { display: inline-flex; align-items: center; min-height: 44px; margin-block-start: 1rem; }
 .case-sponsor { margin: 1.25rem 0; }
 .case-sponsor summary, .merchant-handoffs summary { min-height: 44px; padding-block: .55rem; cursor: pointer; font-weight: 650; }

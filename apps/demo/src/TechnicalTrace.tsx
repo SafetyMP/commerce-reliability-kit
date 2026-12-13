@@ -62,7 +62,7 @@ export function TechnicalTrace({
     <article className="trace">
       <p className="dispatch-kicker">Technical workspace · DEMO-1042</p>
       <h1>Trace the partial shipment</h1>
-      <p>The kit turns Jo’s ticket into a repeatable test. It derives the expected order status from captured records, then checks the connector’s output against it.</p>
+      <p>Jo needs to tell Mina how many of her five lamps shipped before the café opens. Compare the packing records with the status your connector sent to the service desk. Then remove a shipment page and check what Jo can still promise.</p>
       <section aria-label="Trace Jo’s order or Mina’s loaners">
         <div className="choices" role="group" aria-label="Trace stage">
           {(Object.keys(stages) as Stage[]).map((key) =>

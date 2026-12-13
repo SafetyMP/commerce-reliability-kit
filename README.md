@@ -1,10 +1,12 @@
 # Commerce Reliability Kit
 
-Reproduce order, shipment and inventory errors in a local test. The Node.js CLI and TypeScript library compare what a connector reported with what the captured records support. Start with one of 24 synthetic scenarios or supply normalized records from your own integration tests.
+A café opens tonight. Mina ordered five lamps and received one shipping notice. You’re Jo at the service desk. **Can you tell Mina all five are on their way?** A mistaken promise could leave her without time to arrange a pickup. Calling the packing bench pulls someone off the next order.
 
 [Try the browser demo](https://safetymp.github.io/commerce-reliability-kit/#case) · [Documentation](docs/README.md) · [CLI and library](docs/cli-guide.md) · [Contributing](CONTRIBUTING.md)
 
 [![Validation and Pages deployment](https://github.com/SafetyMP/commerce-reliability-kit/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/SafetyMP/commerce-reliability-kit/actions/workflows/pages.yml)
+
+The kit turns that customer question into a repeatable test. Its Node.js CLI and TypeScript library check the status a connector reports against captured order, shipment and inventory records. Try one of 24 synthetic scenarios or supply normalized records from your own integration tests.
 
 ## Quick start
 
