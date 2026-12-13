@@ -99,11 +99,11 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
   const scale = Math.max(1, ...comparison.map(row => row.value));
   return <div className="commerce-case">
     <section className="dispatch" aria-labelledby="case-heading">
-      <div className="dispatch-brief">
+      <div className="dispatch-brief" data-case-opening="commerce">
         <p className="dispatch-kicker">North Quay Lighting · A fictional merchant case</p>
         <h1 id="case-heading" ref={heading} tabIndex={-1}>Five tables before the doors open</h1>
-        <p>North Quay Lighting sells lamps online and from a pickup counter. One packing crew serves both. Jo runs the service desk and must decide what she can tell Mina before the café opens.</p>
-        <p>At six tonight, Mina opens her neighborhood café for its first dinner service. She ordered a rechargeable lamp for each of five tables. This morning North Quay sent her one shipping notice.</p>
+        <p>You’re Jo at the service desk. Mina’s café opens at six for its first dinner service. She ordered five lamps online and got one shipping notice. <strong>Can you promise all five are on the way?</strong></p>
+        <p>Call the packing bench and the next order waits. Give Mina the wrong answer and she could miss her chance to pick up lamps before dinner.</p>
         <button type="button" className="primary" onClick={() => {
           onOpen();
           requestAnimationFrame(() => evidenceHeading.current?.focus());

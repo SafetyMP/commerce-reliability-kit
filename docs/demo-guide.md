@@ -1,6 +1,8 @@
 # Five tables before the doors open
 
-North Quay Lighting and Mina’s café are fictional. The order, shipment and inventory evidence comes from the kit’s synthetic fixtures. Before opening the file, follow an order from checkout to the packing bench and Jo’s service desk. A customer sees one notice for a carton while the shop may send several cartons for one order. The shift example counts staff time spent tracing inquiries across the desk and packing bench. Its figures illustrate the cost of that work.
+You’re Jo at North Quay Lighting. Mina’s café opens at six, and she needs a lamp for each of five tables. The shop sent one shipping notice. Can Mina rely on that notice, or should she arrange a pickup while there’s time? [Open the fictional case](https://safetymp.github.io/commerce-reliability-kit/#case).
+
+North Quay sells lamps online and at a pickup counter. One crew packs orders for both. Expand **How the merchant works today** to follow an order from checkout to the packing bench and Jo’s service desk. A customer sees one notice for a carton while the shop may send several cartons for one order. The shift example counts staff time spent tracing inquiries across the desk and packing bench. The records and costs are synthetic.
 
 Choose **Read Jo’s order file**. The checkout line and the packing slip both come from the shop. Read the quantities before choosing what Jo tells Mina. The resulting customer reply and assignment depend on the response and the coverage of the records. Try another reply to see who owns the follow-up. After Jo replies, **Can Jo trust the order status?** applies the kit’s scenario-based integration testing to her order. Compare the first-shipment and line-quantity rules on the same evidence. Then remove a shipment page to see when the test becomes inconclusive. Each replay keeps the chosen support action and links to the technical check.
 
