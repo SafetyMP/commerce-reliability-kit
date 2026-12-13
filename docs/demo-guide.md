@@ -16,6 +16,24 @@ Shopify documents total and remaining fulfillment quantities and recommends reco
 
 Choose **What would you fund?** to assign a next step to operations or engineering. The four-week pilot shows the first-year labor estimate under the displayed assumptions. These are planning inputs.
 
+## Replay a disputed carton
+
+[Open the replay](https://safetymp.github.io/commerce-reliability-kit/#replay). This is a separate variation on Mina’s order. Each message reports the contents of the same carton and line. The shop’s revision time records when packing changed the count. The arrival time records when the connector received a message. The URL preserves your selected variation, the arrival order and the missing-page setting.
+
+| Try | What support can report |
+|---|---|
+| Correct five to three | Three recorded at handoff and two still open in either arrival order. The simple connector reports whichever count arrived last. |
+| Tie the timestamps | Neither quantity has a later revision. Ask packing for a corrected record. |
+| Repeat three | Both messages describe one handoff of three lamps. |
+| Void the handoff | The later void references the same carton, line and quantity. All five are open again. |
+| Shipment page missing | Another handoff might be missing. Collect the complete shipment snapshot before quoting a balance. |
+
+The [replay](../apps/demo/src/carton.ts) runs the same [fulfillment rule](../packages/core/rules.ts) used by the CLI. Every capture is synthetic. The shop declares coverage for a single point in time. The example connector uses the last arrival for one carton. It makes no claim about any provider.
+
+Expand **Run the same capture through the CLI**. Download the JSON and run the displayed command from a built checkout. Exit 0 means the kit could evaluate the capture. A tied conflict or missing page exits 2. The CLI’s analyze mode reports what the source supports. It does not validate a connector’s reply.
+
+To test your own connector offline, send the two shipment observations to its test adapter in ascending `ingestedAt` order. Preserve the original `updatedTime` values. Compare the final count with the handoff, then repeat from a clean state with the reversed capture. For unresolved balances check that the adapter withholds exact counts. The browser never receives your connector’s data.
+
 ## Trace the selected order
 
 The technical workspace carries the order packet, reply, loaner record and listing limit. Inspect the normalized handoff and its snapshot coverage. Switch the order replay while looking at the line balance to test when the evaluator can calculate an outstanding quantity. Compare saved connector runs on demand. Replaying a technical stage preserves the chosen customer reply and listing limit. The inventory stage shows the source and storefront quantities, the warehouse quantity semantics, and the effect of the selected listing on the café.

@@ -4,17 +4,14 @@ import { createHash } from 'node:crypto';
 import { Ajv } from 'ajv';
 import addFormats from 'ajv-formats';
 import type { Coverage, Evidence, Outcome, Report, Scenario } from './types.ts';
+import { canonical } from './canonical.ts';
+export { canonical } from './canonical.ts';
 import { instant } from './clock.ts';
 
 const ajv = new Ajv({ allErrors: false, strict: true, allowUnionTypes: true });
 addFormats.default(ajv);
 for (const name of ['evidence', 'scenario', 'report', 'outcome']) {
   ajv.addSchema(JSON.parse(readFileSync(new URL(`../../schemas/${name}.schema.json`, import.meta.url), 'utf8')));
-}
-export function canonical(value: unknown): string {
-  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
-  if (value !== null && typeof value === 'object') return '{' + Object.entries(value).sort(([a], [b]) => a.localeCompare(b, 'en')).map(([k, v]) => JSON.stringify(k) + ':' + canonical(v)).join(',') + '}';
-  return JSON.stringify(value);
 }
 export function hash(value: unknown): string { return createHash('sha256').update(canonical(value)).digest('hex'); }
 function guard(value: unknown, depth = 0): void {

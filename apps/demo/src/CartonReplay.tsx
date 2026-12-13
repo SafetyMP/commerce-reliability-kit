@@ -1,0 +1,72 @@
+import { evaluationTime, replayCarton, revisions, type ReplayOptions, type Revision } from './carton.ts';
+
+type Props = { options: ReplayOptions; onChange: (patch: Partial<ReplayOptions>) => void };
+
+export function CartonReplay({ options, onChange }: Props) {
+  const { deliveries, evidence, check, balance, connector } = replayCarton(options);
+  const { missing, revision, reversed } = options;
+  const next = missing
+    ? 'Collect the missing shipment page before quoting a balance. Recheck all revisions once the feed is complete.'
+    : check.reason === 'contradictory_revision'
+      ? 'Packing recorded different counts at the same time. Ask for a dated correction before quoting a balance.'
+      : revision === 'void'
+        ? 'Packing voided the handoff. Check for a replacement pickup before calling Mina.'
+        : revision === 'duplicate'
+          ? 'Both messages describe the same handoff. Call packing about the two open lamps.'
+          : 'The 10:08 correction supersedes the 10:06 count. Ask packing about the two open lamps.';
+  const capture = encodeURIComponent(JSON.stringify(evidence, null, 2));
+  return <article className="carton">
+    <p className="dispatch-kicker">North Quay Lighting · Order DEMO-1042 · Synthetic replay</p>
+    <h1>One carton, two messages</h1>
+    <p>Mina needs five lamps before dinner. Jo’s screen uses the last message to arrive.
+      Packing can revise the same carton. <strong>Which count can Jo give Mina?</strong></p>
+    <fieldset className="scenario-replays">
+      <legend>Change the packing record</legend>
+      {(Object.keys(revisions) as Revision[]).map(key =>
+        <button type="button" key={key} aria-pressed={key === revision}
+          onClick={() => onChange({ revision: key })}>{revisions[key]}</button>)}
+    </fieldset>
+    <div className="carton-tools">
+      <button type="button" aria-pressed={reversed} onClick={() => onChange({ reversed: !reversed })}>
+        Reverse arrival order
+      </button>
+      <label><input type="checkbox" checked={missing}
+        onChange={event => onChange({ missing: event.currentTarget.checked })} /> Shipment page missing</label>
+    </div>
+    <table>
+      <caption>Carton DEMO-SHIP-01 · Times in UTC</caption>
+      <thead><tr><th scope="col">Arrived</th><th scope="col">Revised</th><th scope="col">Packing record</th></tr></thead>
+      <tbody>{deliveries.map(row => <tr key={row.id}>
+        <th scope="row">{row.ingestedAt.slice(11, 16)}</th>
+        <td>{row.updatedTime!.slice(11, 16)}</td>
+        <td>{row.fields.quantity} lamps · {row.fields.milestone === 'voided' ? 'Voided' : 'Handed off'}</td>
+      </tr>)}</tbody>
+    </table>
+    <section className="carton-results" aria-label="Service desk comparison" aria-live="polite" aria-atomic="true">
+      <div>
+        <h2>Last arrival wins</h2>
+        <strong>{connector} recorded</strong>
+        <p>{!balance ? 'This count lacks support.' : connector === balance.shipped
+          ? 'The shortcut agrees on this run.' : 'The shortcut would close the order too soon.'}</p>
+      </div>
+      <div>
+        <h2>What Jo can confirm</h2>
+        <strong>{balance ? balance.shipped + ' recorded · ' + balance.remaining + ' open' : 'Balance unknown'}</strong>
+        <p>{next}</p>
+      </div>
+    </section>
+    <p>A recorded handoff alone cannot establish delivery to Mina.</p>
+    <details>
+      <summary>Run the same capture through the CLI</summary>
+      <p>The replay runs the kit’s fulfillment rule on synthetic records. The JSON includes source revisions,
+        arrival times and shipment coverage. The shortcut is an illustrative connector. No store is connected.</p>
+      <a className="secondary" download="carton-capture.json" href={'data:application/json;charset=utf-8,' + capture}>
+        Download capture (JSON)
+      </a>
+      <p>After building the kit, put the file in the project root and run</p>
+      <code>node dist/packages/cli/index.js analyze carton-capture.json --at {evaluationTime} --format handoff</code>
+      <p>Exit 2 means the records leave the quantity unresolved. Exit 0 means the kit could evaluate the capture.
+        The CLI does not grade the example shortcut in this mode.</p>
+    </details>
+  </article>;
+}

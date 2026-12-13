@@ -1,6 +1,7 @@
-export type View = 'case' | 'technical';
+export type View = 'case' | 'technical' | 'replay';
 
 export function viewFromHash(hash: string): View {
+  if (hash.split('?')[0] === '#replay') return 'replay';
   const technical = ['#technical', '#workbench', '#library', '#report', '#compare'];
   return technical.includes(hash.split('?')[0] ?? '') ? 'technical' : 'case';
 }

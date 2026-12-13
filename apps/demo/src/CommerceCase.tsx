@@ -74,12 +74,13 @@ interface Props {
   onAction: (action: SupportAction | null) => void;
   values: Assumptions;
   onValues: (values: Assumptions) => void;
+  replayHref: string;
   technicalHref: string;
   investment: string;
   onInvestment: (choice: string) => void;
 }
 
-export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectOffer, heading, variant, onVariant, action, onAction, values, onValues, technicalHref, investment, onInvestment}: Props) {
+export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectOffer, heading, variant, onVariant, action, onAction, values, onValues, replayHref, technicalHref, investment, onInvestment}: Props) {
   const evidenceHeading = useRef<HTMLHeadingElement>(null);
   const allocation = offer === null ? null : replay(stockCapture(stock), offer, 3, 8);
   const report = evaluateScenario('partial-shipment', variant);
@@ -108,6 +109,7 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
           onOpen();
           requestAnimationFrame(() => evidenceHeading.current?.focus());
         }}>Read Jo’s order file <span aria-hidden="true">↓</span></button>
+        <a className="carton-link" href={replayHref}>Replay two updates to the same carton →</a>
       </div>
       <figure className="cafe-note">
         <figcaption>Dinner service · Opening night</figcaption>

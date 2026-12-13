@@ -2,7 +2,7 @@
 
 A café opens tonight. Mina ordered five lamps and received one shipping notice. You’re Jo at the service desk. **Can you tell Mina all five are on their way?** A mistaken promise could leave her without time to arrange a pickup. Calling the packing bench pulls someone off the next order.
 
-[Try the browser demo](https://safetymp.github.io/commerce-reliability-kit/#case) · [Documentation](docs/README.md) · [CLI and library](docs/cli-guide.md) · [Contributing](CONTRIBUTING.md)
+[Try the browser demo](https://safetymp.github.io/commerce-reliability-kit/#case) · [Replay a disputed carton](https://safetymp.github.io/commerce-reliability-kit/#replay) · [Documentation](docs/README.md) · [CLI and library](docs/cli-guide.md) · [Contributing](CONTRIBUTING.md)
 
 [![Validation and Pages deployment](https://github.com/SafetyMP/commerce-reliability-kit/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/SafetyMP/commerce-reliability-kit/actions/workflows/pages.yml)
 
@@ -37,6 +37,18 @@ Open `my-first-report/report.html` or use the JSON and JUnit files alongside it.
 ![Mina’s five-lamp order and the records available to Jo](docs/assets/fulfillment-case.jpg)
 
 [Compare the saved runs](https://safetymp.github.io/commerce-reliability-kit/#technical) or [walk through the inventory replay](docs/demo-guide.md) to decide how many loaner lamps the shop can offer.
+
+### Test a correction that arrives first
+
+[Replay two updates](https://safetymp.github.io/commerce-reliability-kit/#replay) to the same carton. Packing corrected five lamps to three. The older message arrives last. Reverse the arrivals and watch the simple connector change its answer. The [kit’s fulfillment rule](packages/core/rules.ts) still finds two open lamps. Tie the source timestamps or remove a shipment page and it withholds the balance.
+
+Download the synthetic capture, place it in the repository root and rerun it after the build above.
+
+```sh
+node dist/packages/cli/index.js analyze carton-capture.json --at 2026-10-28T10:15:00Z --format handoff
+```
+
+The [replay guide](docs/demo-guide.md#replay-a-disputed-carton) explains the two clocks, the exit codes and how to test another connector.
 
 ### Follow Jo’s order into the code
 
