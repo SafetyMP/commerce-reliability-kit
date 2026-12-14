@@ -106,3 +106,21 @@ test('selected reply opens the stock decision and carries its consequences into 
     if (descriptor) Object.defineProperty(globalThis, 'window', descriptor); else Reflect.deleteProperty(globalThis, 'window');
   }
 });
+
+test('dispatch policy bookmarks restore the decision, consequences and worklist', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  try {
+    for (const [policy, summary, risks] of [
+      ['all', '4 to send · 0 to hold', 3], ['none', '0 to send · 4 to hold', 1], ['check', '1 to send · 3 to hold', 0],
+    ] as const) {
+      Object.defineProperty(globalThis, 'window', { configurable:true, value:{location:{hash:'#case?policy=' + policy}} });
+      const html = renderToStaticMarkup(createElement(App));
+      assert(html.includes(summary));
+      assert.equal(html.match(/class="diagnosis caution"/g)?.length ?? 0, risks);
+      assert(html.includes('Download the shift worklist'));
+      assert.equal(html.match(/-capture.json"/g)?.length, 4);
+    }
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'window', descriptor); else Reflect.deleteProperty(globalThis, 'window');
+  }
+});

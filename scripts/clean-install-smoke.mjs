@@ -13,7 +13,7 @@ const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'commerce-clean-install-
 try {
   const source = join(scratch, 'source'), consumer = join(scratch, 'consumer'), cache = join(scratch, 'cache');
   mkdirSync(source); mkdirSync(consumer); cpSync(seedCache, cache, { recursive: true });
-  for (const file of ['package.json','package-lock.json','tsconfig.json','tsconfig.build.json','packages','schemas','scenarios','examples','scripts','docs','README.md','LICENSE','NOTICE','SECURITY.md','CONTRIBUTING.md','CHANGELOG.md','GOVERNANCE.md','CODE_OF_CONDUCT.md']) cpSync(join(root,file),join(source,file),{recursive:true});
+  for (const file of ['package.json','package-lock.json','tsconfig.json','tsconfig.build.json','packages','schemas','scenarios','examples','scripts','docs','README.md','LICENSE','NOTICE','.github/SECURITY.md','.github/CONTRIBUTING.md','.github/CODE_OF_CONDUCT.md','.github/SUPPORT.md']) cpSync(join(root,file),join(source,file),{recursive:true});
   const env = { ...process.env, npm_config_cache: cache, npm_config_offline: 'true', npm_config_audit: 'false', npm_config_fund: 'false', npm_config_update_notifier: 'false' };
   const run = (command, args, cwd) => {
     const result = spawnSync(command,args,{cwd,env,encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024});

@@ -34,7 +34,7 @@ Inventory mappings may include `aggregation: {locations: ["east", "west"], nonOv
 
 Policy may declare `deadlines: [{sourceId: "shop", orderId: "A", at: "2026-10-28T10:10:00Z", milestone: "handed_off"}]`. There is one deadline per source/order. Shipment fields carry explicit `milestoneTime`. At evaluation equal to or after the deadline, compare each line obligation against the qualifying milestone quantity at or before the deadline. Labels never count; delivered time cannot establish an earlier handoff time. Unknown milestone times are inconclusive unless independently sufficient matching evidence already meets the obligation. A current explicit void removes its referenced handoff. Complete fresh order/shipment coverage is required. No business calendar, automatic grace period or historical resurrection of voided evidence is inferred.
 
-The 18 expanded expectations are recorded in [EXPANDED-ORACLES.md](EXPANDED-ORACLES.md). Their generation script contains literal expectations and never calls the evaluator. Unit tests separately exercise mismatch, missing-evidence, temporal and arithmetic boundaries; do not treat passing self-tests as external validation.
+The 18 expanded expectations are recorded in [EXPANDED-ORACLES.md](../reference/EXPANDED-ORACLES.md). Their generation script contains literal expectations and never calls the evaluator. Unit tests separately exercise mismatch, missing-evidence, temporal and arithmetic boundaries; do not treat passing self-tests as external validation.
 
 ## External capture assertion selection
 

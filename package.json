@@ -24,12 +24,11 @@
     "README.md",
     "LICENSE",
     "NOTICE",
-    "SECURITY.md",
-    "CONTRIBUTING.md",
-    "CHANGELOG.md",
-    "GOVERNANCE.md",
-    "CODE_OF_CONDUCT.md",
-    "docs"
+    ".github/SECURITY.md",
+    ".github/CONTRIBUTING.md",
+    ".github/CODE_OF_CONDUCT.md",
+    "docs",
+    ".github/SUPPORT.md"
   ],
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.ts",

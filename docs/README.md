@@ -1,24 +1,28 @@
 # Commerce Reliability Kit documentation
 
-Start with the [first CLI report](../README.md#quick-start) or [open the synthetic order](https://safetymp.github.io/commerce-reliability-kit/#case) in a browser. The examples use different orders and the same rules for reporting an unknown balance.
+[Open the dispatch simulation](https://safetymp.github.io/commerce-reliability-kit/) · [Install from source](../README.md#quick-start)
 
-## Use the kit
+## Decide what the shop can promise
 
-| Task | Guide | Example |
+1. [Compare three approaches to shipping emails](guides/demo-guide.md). See which customer updates would go out too soon and which could go out now.
+2. [Replay a disputed carton](guides/demo-guide.md#replay-a-disputed-carton) or [walk through a support call](guides/demo-guide.md#five-tables-before-the-doors-open).
+3. [Compare alternatives](guides/demo-guide.md#when-the-kit-fits) and [check the limits](reference/limitations.md) before piloting a rule.
+
+## Test an integration
+
+| Goal | Guide | Working example |
 | --- | --- | --- |
-| Decide what support can tell a customer | [Order and inventory walkthrough](demo-guide.md) | [Browser fixtures](../apps/demo/src/fixtures.ts) |
-| Check whether a connector closed an order too early | [CLI commands, library API and exit codes](cli-guide.md) | [Faulty and corrected connectors](../examples/run-integration.ts) |
-| Reconcile records from another system | [Import formats, coverage and privacy](IMPORTS.md) | [Capture integration](../examples/run-capture-integration.ts) |
-| Turn an incident into a repeatable test | [Scenario authoring](SCENARIO-AUTHORING.md) | [Partial shipment](../scenarios/partial-shipment.json) |
+| Review a draft against a report | [Shipment notice API](guides/demo-guide.md#check-a-real-integration-offline) | [Outbox tests](../apps/demo/tests/outbox.test.ts) |
+| Compare a connector’s behavior | [CLI and library](guides/cli-guide.md) | [Faulty and corrected runs](../examples/run-integration.ts) |
+| Evaluate collected records | [Import formats and coverage](guides/IMPORTS.md) | [Capture integration](../examples/run-capture-integration.ts) |
+| Turn an incident into a regression | [Scenario authoring](guides/SCENARIO-AUTHORING.md) | [Partial shipment](../scenarios/partial-shipment.json) |
 
-## Interpret a result
+## Understand a result
 
-- [Architecture](architecture.md) traces data through the evaluator and describes the scope of the Lean proofs.
-- [Limitations](limitations.md) explains missing evidence, supported quantities and privacy. [Compatibility](COMPATIBILITY.md) identifies the schema and rule versions to compare.
-- [Expected results for the expanded scenarios](EXPANDED-ORACLES.md) and [dated sources](SOURCES.md) explain where the test expectations came from.
+[Architecture and Lean checks](reference/architecture.md) · [Compatibility](reference/COMPATIBILITY.md) · [Scenario expectations](reference/EXPANDED-ORACLES.md) · [Sources](reference/SOURCES.md)
 
 ## Maintain the project
 
-- [Development](maintainers/development.md) covers the two installations, test suites, proof checks and local preview.
-- [Continuous integration](maintainers/ci.md) covers JUnit output, exit codes and offline installation. [Deployment](maintainers/deployment.md) covers GitHub Pages, browser checks and rollback.
-- Read the [roadmap](project/roadmap.md) and [commercial boundary](project/commercial-boundary.md) before proposing features. See [contributing](../CONTRIBUTING.md) for review requirements and [security](../SECURITY.md) for private reports.
+- [Development](maintainers/development.md) · [Integration checks](maintainers/ci.md) · [Pages and rollback](maintainers/deployment.md)
+- [Roadmap](project/roadmap.md) · [Changes](project/CHANGELOG.md) · [Governance](project/GOVERNANCE.md) · [Commercial boundary](project/commercial-boundary.md)
+- [Contribute](../.github/CONTRIBUTING.md) · [Get help](../.github/SUPPORT.md) · [Conduct](../.github/CODE_OF_CONDUCT.md) · [Report a vulnerability](../.github/SECURITY.md)

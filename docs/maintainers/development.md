@@ -40,7 +40,7 @@ lean -DwarningAsError=true --run formal/EvidenceAdmission.lean
 lean -DwarningAsError=true --run formal/MilestoneClock.lean
 ```
 
-The commands verify the proofs and compare the generated TypeScript with the checked-in files. To regenerate after a deliberate model change, append `--write` to the corresponding command and review the diff. See [what each model covers](../architecture.md#what-the-lean-checks-cover).
+The commands verify the proofs and compare the generated TypeScript with the checked-in files. To regenerate after a deliberate model change, append `--write` to the corresponding command and review the diff. See [what each model covers](../reference/architecture.md#what-the-lean-checks-cover).
 
 ## Run and preview the demo
 
@@ -52,7 +52,7 @@ node scripts/publication-check.mjs --artifact apps/demo/dist --base /commerce-re
 npm --prefix apps/demo run preview
 ```
 
-Visit the preview server at `/commerce-reliability-kit/`, including `#case` and `#technical`. Hash navigation survives refresh without server rewrites; in-memory worksheet edits clear on reload. Follow the [demo guide](../demo-guide.md) for journeys and [deployment](deployment.md) for browser acceptance. Static checks and Node rendering are not browser verification.
+Visit the preview server at `/commerce-reliability-kit/`, including `#case` and `#technical`. Hash navigation survives refresh without server rewrites; in-memory worksheet edits clear on reload. Follow the [demo guide](../guides/demo-guide.md) for journeys and [deployment](deployment.md) for browser acceptance. Static checks and Node rendering are not browser verification.
 
 ## Review the publication inventory
 

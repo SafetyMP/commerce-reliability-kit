@@ -26,7 +26,7 @@ export const evaluationTime = getScenario('partial-shipment').evaluationTime;
 const at = (minute: number) => '2026-10-28T10:' + String(minute).padStart(2, '0') + ':00Z';
 
 /** Generate only the closed, synthetic shop capture. Validation of external inputs belongs to the CLI. */
-export function replayCarton({ revision, reversed, missing }: ReplayOptions) {
+export function cartonCapture({ revision, reversed, missing }: ReplayOptions) {
   const { observations, coverage } = sourceFacts('partial-shipment', missing ? 'insufficient' : 'corrected');
   const order = observations.find(o => o.entityType === 'order')!;
   const shipment = observations.find(o => o.entityType === 'shipment')!;
@@ -53,6 +53,11 @@ export function replayCarton({ revision, reversed, missing }: ReplayOptions) {
       freshness: coverage.map(({ sourceId, resource }) => ({ sourceId, resource, cadenceMs: 60_000, freshnessLimitMs: 900_000 })),
     },
   };
+  return { evidence, deliveries, order };
+}
+
+export function replayCarton(options: ReplayOptions) {
+  const { evidence, deliveries, order } = cartonCapture(options);
   const checks = fulfillment(new Context(evidence, evaluationTime)).checks;
   const check = checks.find(c => c.id === 'fulfillment.quantities:shop/' + order.fields.orderId)!;
   const balance = handoffBalance(check.details);

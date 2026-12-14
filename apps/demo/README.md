@@ -1,8 +1,10 @@
-# Fulfillment case
+# Dispatch outbox
+
+The default experience compares three email policies against four independent synthetic orders. Start at `#case` and open individual records to download their evidence. The `#support` route opens a separate service call.
 
 The support desk reviews a synthetic partial shipment and an operations manager weighs a reconciliation pilot. A separate compact technical workspace follows the selected order through three stages and compares two saved runs. It also contains a warehouse stock probe for replacement availability.
 
-[Replay a disputed carton](../../docs/demo-guide.md#replay-a-disputed-carton) to compare two message orders and download a capture for the command line.
+[Replay a disputed carton](../../docs/guides/demo-guide.md#replay-a-disputed-carton) to compare two message orders and download a capture for the command line.
 
 Run from the repository root. The parity tests also use the toolkit dependencies.
 
@@ -15,4 +17,4 @@ npm --prefix apps/demo run build
 npm --prefix apps/demo run preview
 ```
 
-[Case walkthrough](../../docs/demo-guide.md) · [Development checks](../../docs/maintainers/development.md) · [Architecture](../../docs/architecture.md) · [Pages guide](../../docs/maintainers/deployment.md)
+[Case walkthrough](../../docs/guides/demo-guide.md) · [Development checks](../../docs/maintainers/development.md) · [Architecture](../../docs/reference/architecture.md) · [Pages guide](../../docs/maintainers/deployment.md)

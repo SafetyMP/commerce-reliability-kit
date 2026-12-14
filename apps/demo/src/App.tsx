@@ -1,3 +1,5 @@
+import { readPolicy } from "./outbox.ts";
+import { Outbox } from "./Outbox.tsx";
 import { useEffect, useRef, useState } from "react";
 import {
   CommerceCase,
@@ -53,6 +55,7 @@ function link(view: string, state: Selection) {
 }
 const hash = () => (typeof window === "undefined" ? "" : window.location.hash);
 export function App() {
+  const [policy, setPolicy] = useState(() => readPolicy(hash()));
   const [view, setView] = useState(initialView);
   const [selected, setSelected] = useState(() => readHash(hash()));
   const [values, setValues] = useState(initialAssumptions);
@@ -69,6 +72,7 @@ export function App() {
     () =>
       observeHash(window, (nextView) => {
         setView(nextView);
+        setPolicy(readPolicy(hash()));
         setSelected(readHash(hash()));
         main.current?.focus();
         window.scrollTo(0, 0);
@@ -80,20 +84,22 @@ export function App() {
       <a className="skip" href="#main" onClick={(e) => skipToMain(e, document)}>
         Skip to content
       </a>
-      <nav aria-label="Demo">
+      <nav aria-label="Demo" className={view === "case" ? "shop-nav" : ""}>
         <div>
-          <b>Commerce Reliability Kit</b>
-          <a href={view === "case" ? technicalHref : link("case", selected)}>
-            {view === "case"
+          <b><a className="brand" href="#case">Commerce Reliability Kit</a></b>
+          <a href={view === "case" ? "#technical" : view === "support" ? technicalHref : link("support", selected)}>
+            {view === "case" || view === "support"
               ? "Technical workspace"
               : "Return to the order case"}
           </a>
         </div>
       </nav>
-      <main id="main" ref={main} tabIndex={-1}>
-        {view === "replay" ? (
+      <main className={view === "case" ? "shop-page" : ""} id="main" ref={main} tabIndex={-1}>
+        {view === "case" ? (
+          <Outbox policy={policy} setPolicy={setPolicy} />
+        ) : view === "replay" ? (
           <CartonReplay options={selected} onChange={change} />
-        ) : view === "case" ? (
+        ) : view === "support" ? (
           <CommerceCase
             heading={heading}
             variant={selected.variant}

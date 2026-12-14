@@ -5,7 +5,7 @@
 `node dist/packages/cli/index.js demo partial-shipment --format handoff` prints one note per evaluated fulfillment scope, with its evaluation time, cited record IDs, and next owner. The same output format works with `analyze` on normalized captured evidence and the required `--at`. An inconclusive result does not contain an exact balance. Treat output as sensitive if your source IDs describe customer orders. JSON, HTML, and JUnit outputs and CI exit codes are unchanged.
 
 
-Build from the repository root as described in [development](maintainers/development.md). All examples below run from that root. Create a first report with `node dist/packages/cli/index.js demo partial-shipment --output ./first-report` before comparing it. Output creation is exclusive: choose a new directory each time.
+Build from the repository root as described in [development](../maintainers/development.md). All examples below run from that root. Create a first report with `node dist/packages/cli/index.js demo partial-shipment --output ./first-report` before comparing it. Output creation is exclusive: choose a new directory each time.
 
 ## Three workflows
 
@@ -27,7 +27,7 @@ node dist/packages/cli/index.js assert scenarios/partial-shipment.json --observe
 # exit 0: supplied completed=false agrees with sufficient evidence
 ```
 
-Outcomes accept a JSON object, JSON array, or JSONL, using [the outcome schema](../schemas/outcome.schema.json). Missing/empty external outcomes are INCONCLUSIVE; fixture outcomes are never injected. The corrected example only handles its documented snapshot fixture, not general revisions, reversals or production adapters.
+Outcomes accept a JSON object, JSON array, or JSONL, using [the outcome schema](../../schemas/outcome.schema.json). Missing/empty external outcomes are INCONCLUSIVE; fixture outcomes are never injected. The corrected example only handles its documented snapshot fixture, not general revisions, reversals or production adapters.
 
 To test inventory/order observations as well as completion outcomes, add `--capture your-evidence.json`. JSONL/CSV captures additionally require `--profile your-envelope.json`. This evaluates the scenario's diagnostic/finding expectations **and** behavioral completion assertions against the supplied evidence. Demo-only `integration-status` expectations are excluded. Missing prerequisites make positive and expected-no-finding assertions INCONCLUSIVE; a separate explicit expectation of uncertainty may pass while the raw diagnostic stays INCONCLUSIVE.
 
@@ -75,7 +75,7 @@ const report = evaluate(evidence, { mode: 'analyze', evaluationTime: clock.now()
 
 Use `evaluate(scenario)` for demo mode and `evaluate(scenario, { mode: 'assert', observed: outcomes })` for integration assertions. Inputs are validated and never mutated; report evidence is copied to preserve the run against later caller edits. No wall clock supplies evaluation time.
 
-`npm run build` invokes `node node_modules/typescript/bin/tsc` explicitly, then copies schemas/scenarios. Library exports and CLI bin point to compiled JS, which works inside consumer `node_modules` where native TS stripping is unsupported. `npm pack --offline --ignore-scripts` after building prepares a local package; it does not publish. The package remains private. See [CI and clean-install examples](maintainers/ci.md).
+`npm run build` invokes `node node_modules/typescript/bin/tsc` explicitly, then copies schemas/scenarios. Library exports and CLI bin point to compiled JS, which works inside consumer `node_modules` where native TS stripping is unsupported. `npm pack --offline --ignore-scripts` after building prepares a local package; it does not publish. The package remains private. See [CI and clean-install examples](../maintainers/ci.md).
 
 ## Status and denominators
 

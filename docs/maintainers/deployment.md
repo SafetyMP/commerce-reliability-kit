@@ -22,7 +22,8 @@ Push the reviewed change through the repository's permitted branch/PR process. R
 
 Build with the intended base, inspect it, and preview as in [development](development.md). In a browser, exercise the actual production output at the subpath, then repeat on the URL returned by Pages:
 
-- Open the desk at the project subpath, then open the technical reference through the navigation and an old workbench bookmark. Verify refresh and browser history.
+- Open the outbox at the project subpath. Sending all should show three unsupported promises, holding all should delay one supported update and checking each should release only Oak House. Verify the worklist and a downloaded capture against the CLI.
+- Open the desk at `#support`, then open the technical reference through the navigation and an old workbench bookmark. Verify refresh and browser history.
 - Check that case packet and support action reach the selected trace, each comparison changes the visible assertion, and a bookmarked partial capture still shows an unknown balance. Verify the pilot worksheet and sponsor choice survive a visit to technical evidence.
 - Check local assets, console errors, keyboard navigation, and narrow and wide layouts. Inspect the production screenshot for synthetic records only.
 
@@ -43,4 +44,4 @@ Official deployment/community references were retrieved by the coordinator on **
 - [Healthy contribution guidance](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions)
 - [Private vulnerability reporting configuration](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository)
 
-The coordinator verified official release tags and commit SHAs for checkout v7.0.1, setup-node v7.1.0, configure-pages v6.0.0, upload-pages-artifact v5.0.0, and deploy-pages v5.0.1. Those immutable revisions are recorded in the workflow. Documentation samples differ in action versions; future upgrades require fresh verification. Historical product research dates in [SOURCES.md](../SOURCES.md) are preserved and are not deployment-tool version cutoffs.
+The coordinator verified official release tags and commit SHAs for checkout v7.0.1, setup-node v7.1.0, configure-pages v6.0.0, upload-pages-artifact v5.0.0, and deploy-pages v5.0.1. Those immutable revisions are recorded in the workflow. Documentation samples differ in action versions; future upgrades require fresh verification. Historical product research dates in [SOURCES.md](../reference/SOURCES.md) are preserved and are not deployment-tool version cutoffs.
