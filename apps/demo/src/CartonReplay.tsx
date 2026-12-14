@@ -1,3 +1,4 @@
+import { SourceLink, SourceTrace } from './components.tsx';
 import { evaluationTime, replayCarton, revisions, type ReplayOptions, type Revision } from './carton.ts';
 
 type Props = { options: ReplayOptions; onChange: (patch: Partial<ReplayOptions>) => void };
@@ -54,7 +55,13 @@ export function CartonReplay({ options, onChange }: Props) {
         <p>{next}</p>
       </div>
     </section>
-    <p>A recorded handoff alone cannot establish delivery to Mina.</p>
+    <SourceTrace>
+      <code aria-live="polite">{check.id} · {check.status} · {check.reason}</code>
+      <p><SourceLink path="apps/demo/src/carton.ts">carton.ts · replayCarton</SourceLink> compares a simulated last-arrival shortcut with
+        {' '}<SourceLink path="packages/core/rules.ts">rules.ts · fulfillment</SourceLink> on one synthetic carton.
+        Source revision time and capture coverage determine the supported balance. A handoff alone cannot establish delivery.</p>
+      <SourceLink path="apps/demo/tests/carton.test.ts">carton.test.ts · replay against the full evaluator</SourceLink>
+    </SourceTrace>
     <details>
       <summary>What the next shift can verify</summary>
       <p>At {evaluationTime.slice(11,16)} UTC the shop reported {evidence.coverage.find(scope => scope.resource === 'shipments')?.status} shipment coverage.</p>

@@ -1,5 +1,6 @@
 import type { Offer } from './StockProbe.tsx';
 import type { SupportAction } from './CommerceCase.tsx';
+import type { Evidence } from '../../../packages/core/types.ts';
 import { Context } from '../../../packages/core/context.ts';
 import { fulfillment } from '../../../packages/core/rules.ts';
 import { reviewShipmentNotice } from '../../../packages/core/notice.ts';
@@ -11,6 +12,13 @@ export type Policy = keyof typeof policies;
 export function readPolicy(hash: string): Policy | null {
   const choice = new URLSearchParams(hash.split('?')[1]).get('policy');
   return choice && Object.hasOwn(policies, choice) ? choice as Policy : null;
+}
+
+// Keep the exact rule result used by the notice projection for the developer trace.
+function evaluateDraft(evidence: Evidence, orderId: string) {
+  const { checks } = fulfillment(new Context(evidence, evaluationTime));
+  const check = checks.find(item => item.id === 'fulfillment.quantities:shop/' + orderId);
+  return { check, ...reviewShipmentNotice(checks, 'shop', orderId) };
 }
 
 // Each evaluation has its own independent synthetic shop snapshot. A missing
@@ -36,9 +44,7 @@ function draft(orderId: string, customer: string, revision: Revision, missing: b
       if (item.fields.reversalOf) item.fields.reversalOf = item.fields.shipmentId;
     }
   }
-  const { checks } = fulfillment(new Context(evidence, evaluationTime));
-  const review = reviewShipmentNotice(checks, 'shop', orderId);
-  return { orderId, customer, ordered, accountNote, record, task, evidence, ...review };
+  return { orderId, customer, ordered, accountNote, record, task, evidence, ...evaluateDraft(evidence, orderId) };
 }
 
 export const drafts = [
@@ -79,9 +85,9 @@ export function readCall(hash: string): Call {
 }
 
 export function notices(call: Call): Draft[] {
-  const { capture, balance, decision } = replayCafe(call.reverse, call.missing);
+  const { capture, balance, decision, check } = replayCafe(call.reverse, call.missing);
   const cafe = {
-    ...drafts[0]!, evidence: capture, balance, decision,
+    ...drafts[0]!, evidence: capture, balance, decision, check,
     record: 'Packing changed five lamps to three at 10:08. ' +
       (call.reverse ? 'The correction arrived last.' : 'The older count arrived last.'),
     task: call.missing ? 'The integration owner must retrieve the missing page before Jo quotes a balance.'
@@ -144,7 +150,5 @@ export function replayCafe(reverse: boolean, missing = false) {
     events.forEach((event, i) => { event.ingestedAt = times[i]!; });
     capture.observations = [...capture.observations.filter(event => event.entityType !== 'shipment'), ...events];
   }
-  const { checks } = fulfillment(new Context(capture, evaluationTime));
-  const { balance, decision } = reviewShipmentNotice(checks, 'shop', row.orderId);
-  return { capture, events, balance, decision, lastCount: events.at(-1)!.fields.quantity! };
+  return { capture, events, ...evaluateDraft(capture, row.orderId), lastCount: events.at(-1)!.fields.quantity! };
 }

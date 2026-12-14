@@ -13,6 +13,7 @@ test('each in-page capture yields the same decision through the full validator a
     const report = evaluate(JSON.parse(JSON.stringify(row.evidence)), { evaluationTime });
     const { decision, balance } = reviewShipmentNotice(report.checks, 'shop', row.orderId);
     assert.equal(decision, row.decision);
+    assert.deepEqual(row.check, report.checks.find(item => item.id === 'fulfillment.quantities:shop/' + row.orderId));
     assert.deepEqual(balance, row.balance);
     return [decision, balance?.shipped, balance?.remaining];
   }), expected);
@@ -67,6 +68,8 @@ test('changing page coverage and arrival order updates the call and queue from t
     const report = evaluate(cafe.evidence, {evaluationTime});
     const review = reviewShipmentNotice(report.checks, 'shop', cafe.orderId);
     assert.deepEqual(cafe.balance, review.balance);
+    assert.equal(cafe.check?.status, missing ? 'INCONCLUSIVE' : 'PASS');
+    assert.equal(cafe.check?.reason, missing ? 'incomplete_coverage' : 'partial_fulfillment');
     assert.equal(review.decision, missing ? 'unknown' : 'open');
     assert.equal(cafe.balance?.remaining, missing ? undefined : 2);
     const trial = simulate('check', orders);

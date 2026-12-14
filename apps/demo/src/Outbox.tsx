@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ComponentProps } from 'react';
 import { actionLabels, replyForBalance, PilotSheet, type SupportAction } from './CommerceCase.tsx';
+import { SourceLink, SourceTrace } from './components.tsx';
 import { evaluationTime } from './carton.ts';
 import { counterPlan, latest, stockCapture } from './StockProbe.tsx';
 import { type Pickup, batchHref, notices, policies, simulate, type Call, type Draft, type Policy } from './outbox.ts';
@@ -81,7 +82,7 @@ function NoticeTrace({ row, orders, policy, call, change }: {
         href={batchHref(policy, item, call)}>{item.customer}</a>)}
     </div>
     <div className="trace-columns">
-      <div>
+      <div className="trace-summary">
         <h3>{policy ? policies[policy] + (release ? ' → Send' : ' → Hold') : 'Draft awaiting a decision'}</h3>
         <p>{row.balance
           ? row.balance.shipped + ' of ' + row.ordered + ' recorded at handoff. ' + row.balance.remaining + ' still open.'
@@ -89,7 +90,7 @@ function NoticeTrace({ row, orders, policy, call, change }: {
         <p><strong>{row.decision === 'supported' ? 'Full handoff supported.' : 'Hold the full shipment notice.'}</strong> {row.task}</p>
         <a href={batchHref(policy, undefined, call)}>Back to the dispatch outbox ↑</a>
       </div>
-      <div>
+      <div className="trace-inputs">
         <h3>{row.orderId} · {page.status === 'complete' ? 'All pages supplied' : 'Missing shipment page'}</h3>
         <p>Two messages about one carton. At {evaluationTime.slice(11,16)} UTC the shop has these records in arrival order.</p>
         <ol>{events.map(event => <li key={event.id}>
@@ -110,6 +111,26 @@ function NoticeTrace({ row, orders, policy, call, change }: {
           </> : <a href={batchHref(policy, orders[0], call)}>Test arrival order and missing pages on Mina’s carton</a>}
         </div>
       </div>
+      <SourceTrace>
+        <code aria-live="polite" aria-atomic="true">
+          {row.check?.id ?? 'No matching check'}<br/>
+          {row.check && <>{row.check.status} · {row.check.reason}<br/></>}
+          decision = {row.decision} · remaining = {row.balance?.remaining ?? 'unknown'}
+        </code>
+        <p><SourceLink path="apps/demo/src/outbox.ts">outbox.ts · evaluateDraft</SourceLink> runs the core on a synthetic capture.
+          The selected send policy is simulated. No store or mail service is connected.</p>
+        <p><SourceLink path="packages/core/rules.ts">rules.ts · fulfillment</SourceLink> checks coverage, then groups shipment revisions by carton and line.
+          {' '}<SourceLink path="packages/core/context.ts">context.ts · resolveRevision</SourceLink> uses source time to resolve changes, independent of arrival order.</p>
+        <p><SourceLink path="packages/core/notice.ts">notice.ts · reviewShipmentNotice</SourceLink> reads one matching order check.
+          {' '}{row.decision === 'unknown' ? 'Incomplete coverage leaves the balance unknown.'
+            : row.decision === 'open' ? 'PASS can still leave units open. Hold the notice.'
+            : row.decision === 'supported' ? 'The recorded handoff is complete. Delivery remains unverified.'
+            : 'Resolve the quantity exception before sending a notice.'}</p>
+        <div className="trace-tests">
+          <SourceLink path="apps/demo/tests/outbox.test.ts">outbox.test.ts · core parity</SourceLink>
+          <SourceLink path="tests/fulfillment.test.ts">fulfillment.test.ts · revisions</SourceLink>
+        </div>
+      </SourceTrace>
     </div>
   </section>;
 }

@@ -774,3 +774,27 @@ details > p {
   .carton .scenario-replays { min-width: 0; }
   .carton-results div { padding: 12px; }
 }
+
+.source-trace {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: .94rem;
+  line-height: 1.45;
+  padding: 18px;
+  margin-block: 20px;
+  border: 1px dashed #917054;
+  border-radius: 6px;
+}
+.source-trace .code-header, .source-trace .trace-tests {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.source-trace .code-header { justify-content: space-between; margin-bottom: 10px; }
+.source-trace .code-header b { font: bold .8rem/1.5 ui-monospace, monospace; letter-spacing: .07em; text-transform: uppercase; }
+.source-trace .trace-tests { border-top: 1px dashed #917054; padding-top: 12px; }
+.source-trace a { font-weight: 600; }
+.source-trace p { margin-block: 10px; }
+.source-trace p:last-child { margin-bottom: 0; }
+.source-trace code { display: block; padding: 10px; background: #efe1ca; font-size: .87rem; }
