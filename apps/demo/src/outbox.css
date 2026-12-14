@@ -225,3 +225,28 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
 
 .trace-columns .source-trace { margin: 0; border-color: #b18a6d; color: #f6e4d1; }
 .trace-columns .source-trace a, .trace-columns .code-header { color: #ffcf80; }
+
+/* Keep the rule explorer below the selected order, including bookmarked traces. */
+details.toolkit { grid-column: 1 / -1; min-width: 0; margin-block: 16px; color: #301c10; background: #fff6e6; border-radius: 8px; }
+details.toolkit summary { padding: 14px; color: inherit; font: 650 1rem/1.5 system-ui, sans-serif; cursor: pointer; }
+details.toolkit :focus-visible { outline: 3px solid #923e19; outline-offset: 2px; }
+.toolkit [role=region] { padding-inline: clamp(14px, 2vw, 26px); padding-bottom: 20px; }
+.lab-nav, .lab-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.lab-nav button { flex: 1 1 auto; color: #301c10; background: #f7e5cb; border: 1px solid #96674d; min-height: 44px; }
+.lab-nav button:hover, .lab-nav button[aria-pressed=true] { color: #fffaf2; background: #763611; }
+.lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; overflow-wrap: anywhere; }
+.lab-grid > div { min-width: 0; padding-top: 18px; }
+.lab-grid p { margin-block: 0 12px; color: #4f2a15; }
+.lab-grid label { display: block; margin-bottom: 4px; font-weight: bold; }
+.lab-grid select { display: block; margin-bottom: 12px; width: 100%; min-width: 0; color: #301c10; border: 1px solid #906444; padding: 8px; background: white; min-height: 44px; font-size: 1rem; }
+.lab-grid pre, .lab-readout { padding: 14px; margin-block: 10px; background: #321c18; color: #ffdfad; font: .88rem/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lab-grid pre { max-height: 18rem; overflow: auto; }
+.lab-readout small { display: block; color: #fff6e6; font-size: .84rem; }
+.lab-readout div { padding-top: 6px; }
+.lab-grid details { border-top: 1px dashed #926446; padding: 0; }
+.lab-grid details summary { padding: 10px 0; }
+.lab-links a { color: #7b3015; font-size: .94rem; padding-block: 5px; }
+@media (max-width:790px) {
+  .lab-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .lab-nav button { flex-basis: 42%; }
+}

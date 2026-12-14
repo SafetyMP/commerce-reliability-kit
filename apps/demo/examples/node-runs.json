@@ -1,0 +1,181 @@
+{
+  "faulty": {
+    "shipment": {
+      "exit": 1,
+      "assertions": [
+        "completion-obligation · FAIL"
+      ],
+      "checks": [
+        "partial_fulfillment",
+        "partial_fulfillment"
+      ]
+    },
+    "inventory": {
+      "exit": 1,
+      "assertions": [
+        "inventory-diagnostic · FAIL",
+        "no-supported-mismatch · FAIL",
+        "warehouse-freshness · PASS",
+        "no-stale-resources · PASS"
+      ],
+      "checks": [
+        "persistent_mismatch"
+      ]
+    },
+    "delivery": {
+      "exit": 1,
+      "assertions": [
+        "delivered-order · FAIL",
+        "no-missing-order · FAIL",
+        "fresh-resources · PASS"
+      ],
+      "checks": [
+        "persistent_absence"
+      ]
+    }
+  },
+  "corrected": {
+    "shipment": {
+      "exit": 0,
+      "assertions": [
+        "completion-obligation · PASS"
+      ],
+      "checks": [
+        "partial_fulfillment",
+        "partial_fulfillment"
+      ]
+    },
+    "inventory": {
+      "exit": 0,
+      "assertions": [
+        "inventory-diagnostic · PASS",
+        "no-supported-mismatch · PASS",
+        "warehouse-freshness · PASS",
+        "no-stale-resources · PASS"
+      ],
+      "checks": [
+        "within_tolerance"
+      ]
+    },
+    "delivery": {
+      "exit": 0,
+      "assertions": [
+        "delivered-order · PASS",
+        "no-missing-order · PASS",
+        "fresh-resources · PASS"
+      ],
+      "checks": [
+        "destination_present"
+      ]
+    }
+  },
+  "missing": {
+    "exit": 2,
+    "assertions": [
+      "completion-obligation · INCONCLUSIVE"
+    ],
+    "checks": [
+      "partial_fulfillment",
+      "partial_fulfillment"
+    ]
+  },
+  "mismatch": {
+    "context": [
+      "scenarioId",
+      "inputHash",
+      "assumptions",
+      "limitations"
+    ],
+    "changes": [
+      "checks · changed · inventory.available:inventory-map",
+      "assertions · added · finding-1",
+      "assertions · added · finding-2",
+      "assertions · removed · inventory-diagnostic",
+      "assertions · added · literal-0",
+      "assertions · removed · no-stale-resources",
+      "assertions · removed · no-supported-mismatch",
+      "assertions · removed · warehouse-freshness",
+      "findings · added · [\"inventory.mismatch\",[\"shop/P2/main\",\"warehouse/P1/main\"]]"
+    ],
+    "warnings": [
+      "Context differs; behavior changes alone do not establish a regression."
+    ]
+  },
+  "reordered": {
+    "context": [],
+    "changes": [],
+    "warnings": []
+  },
+  "json": {
+    "rows": 4,
+    "input": "{\"id\":\"position-warehouse-0\",\"sourceId\":\"warehouse\",\"sourceRecordId\":\"position-warehouse-0\",\"entityType\":\"inventory\",\"snapshotId\":\"warehouse-0\",\"observedAt\":\"2026-10-28T10:06:00Z\",\"evidenceRef\":\"synthetic:position-warehouse-0\",\"fields\":{\"itemId\":\"P1\",\"locationId\":\"main\",\"quantity\":12,\"unit\":\"each\",\"semantics\":\"net_available\",\"stockScope\":\"sellable-main\"},\"unmappedFields\":[]}",
+    "normalized": {
+      "id": "position-warehouse-0",
+      "sourceId": "warehouse",
+      "sourceRecordId": "position-warehouse-0",
+      "entityType": "inventory",
+      "snapshotId": "warehouse-0",
+      "observedAt": "2026-10-28T10:06:00Z",
+      "evidenceRef": "synthetic:position-warehouse-0",
+      "fields": {
+        "itemId": "P1",
+        "locationId": "main",
+        "quantity": 12,
+        "unit": "each",
+        "semantics": "net_available",
+        "stockScope": "sellable-main"
+      },
+      "unmappedFields": [
+        "excluded-field-1"
+      ]
+    }
+  },
+  "csv": {
+    "rows": 4,
+    "input": "id,sourceId,sourceRecordId,snapshotId,observedAt,evidenceRef,entityType,itemId,locationId,quantity,unit,semantics,stockScope\nposition-warehouse-0,warehouse,position-warehouse-0,warehouse-0,2026-10-28T10:06:00Z,synthetic:position-warehouse-0,inventory,P1,main,12,each,net_available,sellable-main",
+    "normalized": {
+      "fields": {
+        "itemId": "P1",
+        "locationId": "main",
+        "quantity": 12,
+        "unit": "each",
+        "semantics": "net_available",
+        "stockScope": "sellable-main"
+      },
+      "id": "position-warehouse-0",
+      "sourceId": "warehouse",
+      "sourceRecordId": "position-warehouse-0",
+      "snapshotId": "warehouse-0",
+      "observedAt": "2026-10-28T10:06:00Z",
+      "evidenceRef": "synthetic:position-warehouse-0",
+      "entityType": "inventory",
+      "unmappedFields": [
+        "excluded-field-1"
+      ]
+    }
+  },
+  "jsonl": {
+    "rows": 4,
+    "input": "{\"id\": \"position-warehouse-0\", \"sourceId\": \"warehouse\", \"sourceRecordId\": \"position-warehouse-0\", \"entityType\": \"inventory\", \"snapshotId\": \"warehouse-0\", \"observedAt\": \"2026-10-28T10:06:00Z\", \"evidenceRef\": \"synthetic:position-warehouse-0\", \"fields\": {\"itemId\": \"P1\", \"locationId\": \"main\", \"quantity\": 12, \"unit\": \"each\", \"semantics\": \"net_available\", \"stockScope\": \"sellable-main\"}, \"unmappedFields\": []}",
+    "normalized": {
+      "id": "position-warehouse-0",
+      "sourceId": "warehouse",
+      "sourceRecordId": "position-warehouse-0",
+      "entityType": "inventory",
+      "snapshotId": "warehouse-0",
+      "observedAt": "2026-10-28T10:06:00Z",
+      "evidenceRef": "synthetic:position-warehouse-0",
+      "fields": {
+        "itemId": "P1",
+        "locationId": "main",
+        "quantity": 12,
+        "unit": "each",
+        "semantics": "net_available",
+        "stockScope": "sellable-main"
+      },
+      "unmappedFields": [
+        "excluded-field-1"
+      ]
+    }
+  }
+}

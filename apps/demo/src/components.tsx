@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { policyLabels } from './evaluator.ts';
 import { totalText } from './reports.ts';
@@ -75,12 +75,21 @@ export function SourceLink({ path, children }: { path?: string; children: string
   </a>;
 }
 
+const Toolkit = lazy(() => import('./ToolkitExplorer.tsx'));
+
 export function SourceTrace({ children }: { children: ReactNode }) {
-  return <section className="source-trace" aria-label="Developer trace">
-    <div className="code-header">
-      <b>Developer trace</b>
-      <SourceLink>GitHub repository</SourceLink>
-    </div>
-    {children}
-  </section>;
+  const [loaded, setLoaded] = useState(false);
+  return <>
+    <section className="source-trace" aria-label="Developer trace">
+      <div className="code-header">
+        <b>Developer trace</b>
+        <SourceLink>GitHub repository</SourceLink>
+      </div>
+      {children}
+    </section>
+    <details className="toolkit" onToggle={event => { if (event.currentTarget.open) setLoaded(true); }}>
+      <summary>Explore the full toolkit · 24 scenarios, imports, CLI, API and reports</summary>
+      {loaded && <Suspense fallback={<p role="status">Loading synthetic cases…</p>}><Toolkit /></Suspense>}
+    </details>
+  </>;
 }
