@@ -95,3 +95,53 @@ test('CLI handoff does not print a balance for incomplete evidence', () => {
     assert.match(run.stdout, /Next: Integration owner/);
   } finally { rmSync(dir, {recursive:true,force:true}); }
 });
+
+test('help connects every workflow and runtime export to offline examples and maturity limits', async () => {
+  const {help} = await import('../packages/cli/help.ts');
+  const api = await import('../packages/core/index.ts');
+  const general = cli('--help');
+  assert.equal(general.status, 0);
+  for (const name of ['list','demo','assert','analyze','compare','validate']) {
+    assert(general.stdout.includes('  ' + name + ' '), name);
+    assert(help(name).startsWith('commerce-check ' + name), name);
+  }
+  const library = cli('help','api');
+  assert.equal(library.status, 0);
+  for (const key of Object.keys(api)) assert(library.stdout.includes(key), key);
+  const status = cli('help','status');
+  assert.equal(status.status, 0);
+  assert.match(status.stdout, /Implemented offline[\s\S]+Limited scope[\s\S]+Development priorities/);
+  assert.match(status.stdout, /No supported provider adapters/);
+  assert.equal(cli('assert','--help').stdout.trim(), help('assert'));
+  for (const args of [['help','__proto__'],['help','demo','unexpected'],['list','--format','xml'],['list','private-account-marker']]) {
+    const invalid = cli(...args);
+    assert.equal(invalid.status, 3);
+    assert.equal(invalid.stdout, '');
+    assert.doesNotMatch(invalid.stderr, /private-account-marker/);
+  }
+});
+
+test('catalog filters by real diagnostic and yields fresh, replayable synthetic inputs', async () => {
+  const { listScenarios, loadScenario } = await import('../packages/core/index.ts');
+  const all = listScenarios();
+  assert.equal(all.length, 24);
+  assert.equal(new Set(all.map(s => s.id)).size, all.length);
+  for (const item of all) {
+    const scenario = loadScenario(item.id);
+    assert.equal(scenario.provenance.kind, 'synthetic');
+    assert.deepEqual(scenario.evidence.policy.checks, item.checks);
+    assert.equal(evaluate(scenario).summary.exitCode, 0, item.id);
+  }
+  const filtered = listScenarios('order.presence');
+  assert.deepEqual(filtered.map(s => s.id), ['incomplete-pagination','missing-order','normal-delay']);
+  const run = cli('list','order.presence','--format','json');
+  assert.equal(run.status, 0);
+  assert.deepEqual(JSON.parse(run.stdout), filtered);
+  assert.match(cli('list','inventory.available').stdout, /facility-aggregation/);
+  const changed = loadScenario('partial-shipment');
+  changed.evidence.observations.length = 0;
+  assert(loadScenario('partial-shipment').evidence.observations.length > 0);
+  for (const invalid of ['../normal-delay','../examples/capture','normal-delay.json','file:///tmp/a','%2Fnormal-delay']) {
+    assert.throws(() => loadScenario(invalid), /Invalid demo name/);
+  }
+});

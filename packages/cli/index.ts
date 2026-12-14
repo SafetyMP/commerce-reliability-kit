@@ -2,14 +2,15 @@
 import { lstatSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { evaluate, validateEvidence, validateOutcome, validateScenario } from '../core/index.ts';
+import { evaluate, listScenarios, loadScenario, validateEvidence, validateOutcome, validateScenario } from '../core/index.ts';
 import { parseJSON, readJSON, readText } from '../core/validation.ts';
 import { renderHTML, renderJUnit } from '../report/index.ts';
 import { handoffBalance, renderFulfillmentHandoff } from '../core/handoff.ts';
 import { compareReports } from '../report/compare.ts';
 import { importCapture } from '../importers/index.ts';
 import { validateReport } from '../core/validation.ts';
-import type { Outcome, Report } from '../core/types.ts';
+import { help } from './help.ts';
+import type { CheckName, Outcome, Report } from '../core/types.ts';
 
 function pathArg(value: string): string {
   if (!value || value.includes('\0') || value.split(/[\\/]/).includes('..') || /^[a-z]+:\/\//i.test(value)) throw new Error('Unsafe path');
@@ -58,6 +59,25 @@ function save(report: Report, directory: string): void {
 }
 export function main(args: string[]): number {
   const [command, target, ...rest] = args;
+  if (args.length <= 2 && (command === 'help' || (command === '--help' && args.length === 1) || (command && target === '--help'))) {
+    const topic = command === 'help' ? target : target === '--help' ? command : undefined;
+    process.stdout.write(help(topic) + '\n');
+    return 0;
+  }
+  if (command === 'list') {
+    const options = args.slice(1);
+    const format = options.at(-2) === '--format' && options.at(-1) === 'json';
+    if (format) options.splice(-2);
+    const check = options[0];
+    if (options.length > 1 || (check !== undefined && !['order.presence','inventory.available','fulfillment.quantities','observation.freshness'].includes(check))) {
+      throw new Error('Invalid scenario filter');
+    }
+    const items = listScenarios(check as CheckName | undefined);
+    process.stdout.write(format ? JSON.stringify(items, null, 2) + '\n' :
+      items.length + ' synthetic scenarios · run commerce-check demo NAME\n' +
+      items.map(item => item.id + '  ' + item.purpose).join('\n') + '\n');
+    return 0;
+  }
   if (command === 'compare') {
     if (!target || rest.length !== 1) throw new Error('Compare requires two report paths');
     const before = readJSON(pathArg(target)), after = readJSON(pathArg(rest[0]!));
@@ -79,8 +99,7 @@ export function main(args: string[]): number {
   if (!['json', 'html', 'junit', 'handoff'].includes(format)) throw new Error('Invalid format');
   let input: unknown;
   if (command === 'demo') {
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(target)) throw new Error('Invalid demo name');
-    input = readJSON(fileURLToPath(new URL(`../../examples/scenarios/${target}.json`, import.meta.url)));
+    input = loadScenario(target);
   } else if (command === 'analyze' || (command === 'validate' && (options.has('--profile') || /\.(csv|jsonl)$/.test(target)))) {
     input = importCapture(pathArg(target), options.has('--profile') ? pathArg(options.get('--profile')!) : undefined);
   } else input = readJSON(pathArg(target));
@@ -112,5 +131,5 @@ function isEntryPoint(): boolean {
 }
 if (isEntryPoint()) {
   try { process.exitCode = main(process.argv.slice(2)); }
-  catch { process.stderr.write('commerce-check: invalid configuration, input, or runner failure (exit 3). No input data logged.\n'); process.exitCode = 3; }
+  catch { process.stderr.write('commerce-check: invalid configuration, input, or runner failure (exit 3). No input data logged. Try commerce-check --help.\n'); process.exitCode = 3; }
 }

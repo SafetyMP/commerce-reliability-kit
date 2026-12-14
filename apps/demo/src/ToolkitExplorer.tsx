@@ -31,7 +31,7 @@ function Lab({ children, links, command }: { children: ReactNode; links: Record<
   return <div className="lab-grid"><div>{children}</div><div>
     <b>Reproduce locally</b>
     <p>From the repository root after npm ci and npm run build</p>
-    <pre>{command}</pre>
+    <pre tabIndex={0} aria-label="Local reproduction commands">{command}</pre>
     <Sources links={links}/>
   </div></div>;
 }
@@ -61,13 +61,14 @@ function Rules() {
     'packages/core/rules.ts': 'rules.ts · ' + rule + ' + freshness',
     'packages/core/context.ts': 'context.ts · coverage',
     'packages/core/clock.ts': 'clock.ts · VirtualClock',
+    'packages/core/scenarios.ts': 'listScenarios · loadScenario',
     ['tests/' + regression + '.test.ts']: regression + '.test.ts',
     'apps/demo/tests/toolkit.test.ts': 'toolkit.test.ts · parity',
-  }} command={cli + 'demo ' + id + '\n\n' +
-    "node --input-type=module -e \"const { evaluate, readJSON } = await import(process.argv[1])\n" +
-    "const input = readJSON('examples/scenarios/" + id + ".json')\n" +
+  }} command={cli + 'list ' + scenario.evidence.policy.checks.find(name => name !== 'observation.freshness') + '\n' + cli + 'demo ' + id + '\n\n' +
+    "node --input-type=module -e \"const { evaluate, loadScenario } = await import(process.argv[1])\n" +
+    "const input = loadScenario('" + id + "')\n" +
     "console.log(evaluate(input, { evaluationTime: '" + run.at + "' }).checks)\" ./dist/packages/core/index.js"}>
-    <p><b>Browser · core rules</b> on separate synthetic records. The CLI uses each fixture’s original clock. The API below matches your clock.</p>
+    <p><b>Browser · core rules</b> on separate synthetic records. Use list to find installed cases or listScenarios and loadScenario in Node. The demo command uses fixture time. The API example matches your clock.</p>
     <Pick label="Scenario" choices={labels} value={id} set={select}/>
     <Pick label="Evaluation clock" choices={{'0':'Fixture time', '60':'One hour later'}} value={delay} set={age}/>
     <div role="status">
@@ -126,6 +127,7 @@ function Connectors() {
       cli + 'assert ' + subject + (outcomeOnly ? ' --observed ' : ' --capture ') + output + ' --format junit'}
     links={{
       'packages/cli/index.ts':'CLI · assert',
+      'packages/cli/help.ts':'CLI · help api and help status',
       'packages/core/index.ts':'API · evaluate',
       'packages/core/assertions.ts':'scenarioAssertion',
       [outcomeOnly ? 'examples/integrations.ts' : 'examples/capture-integrations.ts']: 'Example connector',
@@ -134,7 +136,7 @@ function Connectors() {
       'tests/contracts.test.ts':'contracts.test.ts',
       'tests/cli.test.ts':'cli.test.ts',
     }}>
-    <p><b>Recorded Node assertions</b> · Compare two example implementations on identical expectations. The CLI runs your supplied evidence offline. Your test harness calls the connector.</p>
+    <p><b>Recorded Node assertions</b> · Compare two example implementations on identical expectations. The CLI runs your supplied evidence offline. Your test harness calls the connector. Use help api for public exports and help status for development limits.</p>
     <Pick label="Integration contract" value={key} choices={contracts} set={select}/>
     <Pick label="Implementation" value={fix} choices={{faulty:'Faulty',corrected:'Corrected'}} set={change}/>
     <div role="status" className="lab-readout">

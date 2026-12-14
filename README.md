@@ -15,10 +15,14 @@ git clone https://github.com/SafetyMP/commerce-reliability-kit.git
 cd commerce-reliability-kit
 npm ci --ignore-scripts
 npm run build
+node dist/packages/cli/index.js --help
+node dist/packages/cli/index.js list order.presence
 node dist/packages/cli/index.js demo partial-shipment --format handoff
 ```
 
 The [CLI example](examples/scenarios/partial-shipment.json) has ten units on order. Two messages describe the same four-unit shipment, leaving six open. The example succeeds because it reproduces a known error. Use [`assert` with your connector’s output](docs/guides/cli-guide.md#three-workflows) to test your own integration.
+
+Use `node dist/packages/cli/index.js help assert` for the connector workflow or `help api` for all runtime exports. [Command help](packages/cli/help.ts) includes `help status` for implemented features, constraints and [development priorities](docs/project/roadmap.md). Mapping uncertainty and independent scenario review remain open areas. The kit has no live provider adapters.
 
 ## Choose a workflow
 
@@ -26,6 +30,7 @@ The [CLI](packages/cli/index.ts) and [library entry point](packages/core/index.t
 
 | Command | What it establishes | API |
 | --- | --- | --- |
+| `list [CHECK]` | Discovers installed fixtures by policy check. Use `--format json` for automation. | [listScenarios and loadScenario](packages/core/scenarios.ts) |
 | `demo` | Replays a named fixture and checks its literal expectations. A known connector failure can be the expected result. | `evaluate(scenario)` |
 | `validate` | Checks a scenario or normalized evidence envelope. JSONL and CSV observation streams require an empty-observation profile. | `validateScenario`, `validateEvidence`, `importCapture` |
 | `analyze` | Evaluates captured evidence at an explicit UTC time. Findings are diagnostics, without a scenario’s pass criteria. | `evaluate(evidence, { evaluationTime })` |

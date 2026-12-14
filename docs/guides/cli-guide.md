@@ -1,5 +1,27 @@
 # CLI and library guide
 
+## Find a fixture or command
+
+Build from the [repository root](../../README.md#quick-start). Use `node dist/packages/cli/index.js --help`, `help COMMAND` or `COMMAND --help`. The installed binary is `commerce-check`. Read `help api` for the runtime export list and `help status` for current boundaries.
+
+```sh
+node dist/packages/cli/index.js list
+node dist/packages/cli/index.js list inventory.available --format json
+node dist/packages/cli/index.js demo persistent-mismatch
+```
+
+Filter the [bundled catalog](../../packages/core/scenarios.ts) by `inventory.available`, `order.presence`, `fulfillment.quantities` or `observation.freshness`. Each result names a synthetic case, its purpose, version and enabled policy checks in JSON mode. A case may exercise more than one check. To run the same examples in a local module, use the public functions directly.
+
+```js
+import { evaluate, listScenarios, loadScenario } from './dist/packages/core/index.js'
+for (const { id } of listScenarios('order.presence')) {
+  const report = evaluate(loadScenario(id))
+  console.log(id, report.findings.map(f => f.ruleId), report.summary.exitCode)
+}
+```
+
+The fixture loader accepts a bundled name only. For custom files use `readJSON` and `validateScenario`. The public command and library checks are in [CLI tests](../../tests/cli.test.ts).
+
 ## Paste a fulfillment handoff into the next shift’s ticket
 
 `node dist/packages/cli/index.js demo partial-shipment --format handoff` prints one note per evaluated fulfillment scope, with its evaluation time, cited record IDs, and next owner. The same output format works with `analyze` on normalized captured evidence and the required `--at`. An inconclusive result does not contain an exact balance. Treat output as sensitive if your source IDs describe customer orders. JSON, HTML, and JUnit outputs and CI exit codes are unchanged.

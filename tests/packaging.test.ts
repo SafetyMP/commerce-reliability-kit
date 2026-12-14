@@ -19,9 +19,12 @@ test('compiled library and CLI work inside consumer node_modules without TS stri
     assert.equal(report.status,0,report.stderr); assert.equal(JSON.parse(report.stdout).summary.exitCode,0);
     const bins = join(modules, '.bin'); mkdirSync(bins);
     const bin = join(bins, 'commerce-check'); symlinkSync('../commerce-reliability-kit/dist/packages/cli/index.js', bin);
+    const catalog = spawnSync(process.execPath, [bin, 'list', '--format', 'json'], { cwd:consumer, encoding:'utf8' });
+    assert.equal(catalog.status,0,catalog.stderr);
+    assert.equal(JSON.parse(catalog.stdout).length,24);
     const linked = spawnSync(process.execPath, [bin, 'demo', 'normal-delay'], { cwd: consumer, encoding: 'utf8', timeout: 10000 });
     assert.equal(linked.status, 0, linked.stderr); assert.equal(JSON.parse(linked.stdout).summary.exitCode, 0);
-    writeFileSync(join(consumer,'probe.mjs'), 'import {evaluate, VirtualClock, compareReports, importCapture} from "commerce-reliability-kit"; if ([evaluate,VirtualClock,compareReports,importCapture].some(f=>typeof f!=="function")) process.exit(1);');
+    writeFileSync(join(consumer,'probe.mjs'), 'import {evaluate, VirtualClock, compareReports, importCapture, listScenarios, loadScenario} from "commerce-reliability-kit"; if (evaluate(loadScenario(listScenarios()[0].id)).summary.exitCode !== 0) process.exit(1); if ([evaluate,VirtualClock,compareReports,importCapture].some(f=>typeof f!=="function")) process.exit(1);');
     const imported = spawnSync(process.execPath,['probe.mjs'],{cwd:consumer,encoding:'utf8'});
     assert.equal(imported.status,0,imported.stdout+imported.stderr);
   } finally { rmSync(scratch,{recursive:true,force:true}); }

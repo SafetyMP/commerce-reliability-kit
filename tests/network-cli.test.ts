@@ -15,6 +15,8 @@ test('network tripwire is effective for fetch, sockets, HTTP and DNS', () => {
 test('every CLI workflow and every report format completes with runtime networking denied', () => {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'commerce-network-')));
   try {
+    assert.equal(cli('help','api').status, 0);
+    assert.equal(cli('list','order.presence').status, 0);
     const s = fixture('publication-buffer'), profile = join(dir, 'profile.json'), stream = join(dir, 'capture.jsonl');
     writeFileSync(profile, JSON.stringify({ ...s.evidence, observations: [] }));
     writeFileSync(stream, s.evidence.observations.map(o => JSON.stringify(o)).join('\n'));
