@@ -12,7 +12,7 @@ nav.shop-nav {
 }
 body:has(.shop-page) :is(nav > div, main, footer) { max-width: 1220px; }
 body:has(.shop-page) footer { border-color: #74513c; color: #eddbc5; }
-body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-color: #ffbe54; }
+body:has(.shop-page) :is(.shop, aside, footer) :focus-visible { outline-color: #ffbe54; }
 .outbox {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -48,9 +48,7 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
   color: #fff8e5;
   border: 1px solid #c69877;
 }
-.shop button:hover { background: #5e3825; }
-.shop button:first-child { background: #ffbe54; border-color: #ffbe54; color: #29130c; }
-.shop button:first-child:hover { background: #ffdda4; }
+.shop button[aria-pressed=false]:hover { background: #5e3825; color: #fff8e5; }
 .shop button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 2px #271816;
   background: #fff4dc;
@@ -173,7 +171,7 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
 .ticket-call fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .ticket-call legend { font-size: 1.13rem; font-weight: 650; padding: 0; }
 .ticket-call button { display: block; width: 100%; margin-top: 7px; min-height: 44px; padding: 8px 14px; }
-.ticket-call button:hover, .outbox-pilot .pilot-sheet button:hover { background: #ffe2aa; color: #29130c; }
+.ticket-call .continue:hover, .counter .continue:hover { background: #ffe2aa; color: #29130c; }
 .ticket-call button[aria-pressed=true] { background: #6e391a; color: #fff9eb; }
 .ticket-call .continue { background: #ffbe54; border-color: #c28638; color: #29130c; }
 .ticket-call .slip-balance { padding: 10px 14px; border-radius: 4px; background: #f4e2be; font-weight: 650; }
@@ -211,7 +209,6 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
 .counter legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
 .counter .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
 .counter button { min-height: 44px; flex: 1; text-align: center; }
-.counter button:hover { color: #29130c; background: #ffe2aa; }
 .counter .tables { margin: 0; padding: 6px 8px 9px; text-align: center; color: #ffda8d; background: #40231a; border-radius: 5px; }
 .counter .tables svg { display: block; width: 100%; max-height: 100px; }
 .counter .tables figcaption { font-weight: 700; color: inherit; }
@@ -230,10 +227,11 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
 details.toolkit { grid-column: 1 / -1; min-width: 0; margin-block: 16px; color: #301c10; background: #fff6e6; border-radius: 8px; }
 details.toolkit summary { padding: 14px; color: inherit; font: 650 1rem/1.5 system-ui, sans-serif; cursor: pointer; }
 details.toolkit :focus-visible { outline: 3px solid #923e19; outline-offset: 2px; }
+details.toolkit > summary:focus-visible { outline-offset: -4px; }
 .toolkit [role=region] { padding-inline: clamp(14px, 2vw, 26px); padding-bottom: 20px; }
 .lab-nav, .lab-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .lab-nav button { flex: 1 1 auto; color: #301c10; background: #f7e5cb; border: 1px solid #96674d; min-height: 44px; }
-.lab-nav button:hover, .lab-nav button[aria-pressed=true] { color: #fffaf2; background: #763611; }
+.lab-nav button[aria-pressed=true] { color: #fffaf2; background: #763611; }
 .lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; overflow-wrap: anywhere; }
 .lab-grid > div { min-width: 0; padding-top: 18px; }
 .lab-grid p { margin-block: 0 12px; color: #4f2a15; }
@@ -256,7 +254,7 @@ details.toolkit :focus-visible { outline: 3px solid #923e19; outline-offset: 2px
 .dispatch-bench :focus-visible { outline: 3px solid #923e19; outline-offset: 2px; }
 .bench-bar, .bench-foot, .pickup-key { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
 .bench-bar button { color: #301c10; background: #f7e5cb; border: 1px solid #96674d; min-height: 44px; }
-.bench-bar button:hover, .bench-bar button[aria-pressed=true] { color: #fffaf2; background: #763611; }
+.bench-bar button[aria-pressed=true] { color: #fffaf2; background: #763611; }
 .bench-bar button:last-child { margin-left: auto; border-color: transparent; text-decoration: underline; background: transparent; color: #763611; }
 .bench-grid { display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); gap: 16px 26px; align-items: start; overflow-wrap: anywhere; }
 .bench-input h3 { font: 600 clamp(1.25rem,2.2vw,1.7rem)/1.16 Georgia,serif; margin-top: 0; }
