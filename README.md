@@ -2,9 +2,9 @@
 
 [Answer Mina’s call](https://safetymp.github.io/commerce-reliability-kit/) · [Documentation](docs/README.md) · [Contribute](.github/CONTRIBUTING.md)
 
-**Who calls Mina before pickup closes?** A carton scan triggers a shipping email. Packing corrects five lamps to three. Mina needs one for each table when her café opens at six. As Jo, decide what to tell her. Then review four fictional orders and see which customers would get a false promise or wait unnecessarily.
+**Who calls Mina before pickup closes?** A carton scan triggers a shipping email. Packing corrects five lamps to three. Mina needs one for each table when her café opens at six. As Jo, decide what to tell her. Before the shop sends an automatic “all shipped” email, try the rule on four orders. Who gets a false promise? Who waits needlessly? Follow Mina’s call through pickup and see whether the shop can help her without breaking another promise.
 
-[SafetyMP · The price of an early promise](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/commerce.md) traces the decision from a disputed shipment to a shop-wide test. Could recording the count and callback owner in the existing ticket work as well as a shared report?
+[SafetyMP · The price of an early promise](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/commerce.md) traces the decision from a disputed shipment to a shop-wide test. Could recording the count and callback owner in the existing ticket work as well as a shared report? The kit tests the shop’s promises. People decide who gets the stock.
 
 [![Mina’s packing slip, the corrected count and three ways to respond](docs/assets/dispatch.jpg)](https://safetymp.github.io/commerce-reliability-kit/#case)
 

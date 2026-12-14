@@ -1,3 +1,4 @@
+import type { Offer } from './StockProbe.tsx';
 import type { SupportAction } from './CommerceCase.tsx';
 import { Context } from '../../../packages/core/context.ts';
 import { fulfillment } from '../../../packages/core/rules.ts';
@@ -55,15 +56,26 @@ export const drafts = [
     'Ask the integration owner to retrieve all pages before quoting a balance.'),
 ];
 
-export type Call = { reply: SupportAction | null; missing: boolean; reverse: boolean };
+export type Pickup = { time: 'now' | 'late'; cap: Offer | null; shelf: boolean };
+export type Call = { reply: SupportAction | null; missing: boolean; reverse: boolean; pickup?: Pickup };
 export function readCall(hash: string): Call {
   const q = new URLSearchParams(hash.split('?')[1]);
   const reply = q.get('reply');
-  return {
+  const time = q.get('reach');
+  const cap = q.get('listing');
+  const call: Call = {
     reply: reply === 'close' || reply === 'follow' || reply === 'confirm' ? reply : null,
     missing: q.get('page') === 'missing',
     reverse: q.get('arrivals') === 'reversed',
   };
+  // Reserve different keys from the earlier #case?offer=... support route.
+  if (call.reply && readPolicy(hash) && (time === 'now' || time === 'late')) {
+    call.pickup = {
+      time, cap: cap === '3' || cap === '5' || cap === '6' ? Number(cap) as Offer : null,
+      shelf: q.get('warehouse') === 'shelf',
+    };
+  }
+  return call;
 }
 
 export function notices(call: Call): Draft[] {
@@ -107,6 +119,11 @@ export function batchHref(policy: Policy | null, trace?: Draft, call?: Call) {
   if (call?.reply) q.set('reply', call.reply);
   if (call?.missing) q.set('page', 'missing');
   if (call?.reverse) q.set('arrivals', 'reversed');
+  if (policy && call?.reply && call.pickup) {
+    q.set('reach', call.pickup.time);
+    if (call.pickup.cap !== null) q.set('listing', String(call.pickup.cap));
+    if (call.pickup.shelf) q.set('warehouse', 'shelf');
+  }
   return q.size ? '#case?' + q : '#case';
 }
 

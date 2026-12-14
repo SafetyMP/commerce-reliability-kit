@@ -124,3 +124,24 @@ test('every status has readable text and an icon without relying on color alone'
     assert.match(html, /aria-hidden="true"/);
   }
 });
+
+test('pickup timing, inventory and prior promises govern the opening, independently of a draft notice', async () => {
+  const {counterPlan} = await import('../src/StockProbe.tsx');
+  for (const cap of [3, 5, 6] as const) {
+    const open = counterPlan(cap, false, false);
+    assert.equal(open.counterFilled, 3);
+    assert.equal(open.webFilled, Math.min(5,cap));
+    assert.equal(open.unfilled, cap === 6 ? 1 : 0);
+    assert.equal(open.turnedAway + open.orders, 8);
+    assert.equal(open.tables, cap === 3 ? 5 : 3);
+    assert.equal(open.counterFilled! + open.webFilled! + open.loaners!, 8);
+    const late = counterPlan(cap, false, true);
+    assert.equal(late.tables, 3);
+    assert.equal(late.webFilled, open.webFilled);
+    assert.equal(late.loaners, 0);
+    const unknown = counterPlan(cap, true, false);
+    assert.equal(unknown.tables, null);
+    assert.equal(unknown.webFilled, null);
+    assert.equal(counterPlan(cap, true, true).tables, 3);
+  }
+});
