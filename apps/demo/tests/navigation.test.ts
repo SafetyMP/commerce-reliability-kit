@@ -203,7 +203,7 @@ test('developer traces expose the selected check, project implementation and mat
   try {
     for (const hash of ['', '#case?reply=confirm&policy=check', '#case?reply=confirm&policy=check&reach=now&listing=3', '#support']) {
       const html = visit(hash);
-      assert.doesNotMatch(html, /Developer trace|evaluateDraft/, hash);
+      assert.doesNotMatch(html, /Developer trace|evaluateDraft|Explore the full toolkit/, hash);
       assert(!html.includes(repository + '/blob/main/'), hash);
     }
     for (const [hash, expected, paths] of [
@@ -216,6 +216,7 @@ test('developer traces expose the selected check, project implementation and mat
       ['#technical?stage=stock', 'allocation is a simulation', ['apps/demo/src/StockProbe.tsx', 'apps/demo/tests/markup.test.ts', 'tests/inventory.test.ts']],
       ['#replay?revision=conflict', 'INCONCLUSIVE · contradictory_revision', ['apps/demo/src/carton.ts', 'packages/core/rules.ts', 'apps/demo/tests/carton.test.ts']],
     ] as const) {
+      assert.match(visit(hash), /Explore the full toolkit/);
       const trace = visit(hash).split('aria-label="Developer trace">')[1]?.split('</section>')[0];
       assert(trace && trace.includes(expected), hash);
       assert(trace.includes('href="' + repository + '" target="_blank" rel="noopener noreferrer"'));
