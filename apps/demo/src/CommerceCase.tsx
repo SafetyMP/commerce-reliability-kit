@@ -1,4 +1,3 @@
-import { renderReportHandoff } from './handoff.ts';
 import { useRef, type RefObject } from 'react';
 import { evaluateScenario } from './evaluator.ts';
 import { StockProbe, type Offer, type StockPacket, replay, stockCapture } from './StockProbe.tsx';
@@ -21,7 +20,7 @@ const labels: Record<Variant, string> = {
   insufficient: 'Line quantities · missing page',
 };
 
-const actionLabels = {
+export const actionLabels = {
   close: 'Close as complete',
   follow: 'Schedule a callback',
   confirm: 'Ask the packing team',
@@ -29,7 +28,10 @@ const actionLabels = {
 export type SupportAction = keyof typeof actionLabels;
 
 export function supportDecision(report: RunReport, action: SupportAction) {
-  const remaining = report.metrics.outstanding;
+  return replyForBalance(report.metrics.outstanding, action);
+}
+
+export function replyForBalance(remaining: unknown, action: SupportAction) {
   const known = typeof remaining === 'number';
   if (action === 'close') return {
     assessment: known ? 'Closure contradicts the shop records' : 'Closure lacks sufficient evidence',
@@ -85,19 +87,12 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
   const allocation = offer === null ? null : replay(stockCapture(stock), offer, 3, 8);
   const report = evaluateScenario('partial-shipment', variant);
   const assertion = report.assertions[0]!;
-  const shiftNote = action ? renderReportHandoff(report) : '';
   const decision = action ? supportDecision(report, action) : null;
   const { ordered, canceled } = report.metrics;
-  const result = pilotValue(values);
   const shipment = report.observations.find(o => o.entityType === 'shipment');
   const recorded = shipment?.entityType === 'shipment' ? shipment.fields.quantity ?? 0 : 0;
   const coverage = report.coverage.find(c => c.resource === 'shipments')?.status;
   const recordedUnits = Number(ordered);
-  const comparison = result ? [
-    { label: 'Recovered labor capacity', value: result.hours * Number(values.rate) },
-    { label: 'First-year pilot cost', value: Number(values.cost) },
-  ] : [];
-  const scale = Math.max(1, ...comparison.map(row => row.value));
   return <div className="commerce-case">
     <section className="dispatch" aria-labelledby="case-heading">
       <div className="dispatch-brief" data-case-opening="commerce">
@@ -205,11 +200,10 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
     </section>
     <section className="scenario-check" aria-labelledby="desk-note-heading">
       <h2 id="desk-note-heading">What Jo can hand to the next shift</h2>
-      <p>This draft follows the packing evidence, not the reply you chose. It is for the next shift, not a promise to the customer.</p>
-      <label className="desk-note">Shift handoff (select and copy)
-        <textarea readOnly rows={8} value={shiftNote} />
-      </label>
-      <a className="secondary handoff-download" download="north-quay-synthetic-shift-note.txt" href={`data:text/plain;charset=utf-8,${encodeURIComponent(shiftNote)}`}>Download shift handoff</a>
+      <p>{decision?.work}</p>
+      <p>{coverage === 'complete' ? 'Verify the two open lamps with packing before confirming pickup.' :
+        'Retrieve the missing shipment page before assigning a count.'} A recorded handoff cannot confirm delivery.</p>
+      <button type="button" aria-pressed={action === 'confirm'} onClick={() => onAction('confirm')}>Assign the check to packing</button>
     </section>
 
     <details className="case-sponsor"><summary>Explore stock allocation and the sponsor decision</summary>
@@ -223,6 +217,29 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
         <p>{action === 'close' ? 'Count Mina’s second call in the manual baseline.' : action === 'confirm' ? 'Include the packer’s time checking the handoff.' : 'Include Jo’s callback in the time per ticket.'}
         {' '}{allocation?.unfilled == null ? 'Track promises made before inspection.' : allocation.unfilled > 0 ? 'Track accepted web orders that still have to wait.' : (allocation.idle ?? 0) >= 2 ? 'Count the web shoppers turned away to protect café loaners.' : 'Track café pickups the shop could not fill.'}</p>
       </div>
+      <PilotSheet values={values} onValues={onValues} investment={investment} onInvestment={onInvestment}/>
+    </section>}
+    </details>
+    </>}
+    {!action && <a className="secondary technical-cta" href={technicalHref}>Trace this order in the technical workspace</a>}
+    <details className="case-sources"><summary>Evidence behind the case</summary>
+      <p>Both the order line and shipment record come from the synthetic shop feed. The handoff is a recorded shipping milestone. Independent confirmation from the warehouse or proof of customer delivery would require separate records.</p>
+      <p>The café, lamps, deadline and demand sequence are fictional. The substitute uses a separate inventory fixture. Shopify distinguishes stock on hand from stock available to sell. <a href="https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/inventory-states">Inventory states</a></p>
+      <p>Shopify models total and remaining quantities for each fulfillment-order line. Its guidance also describes out-of-order or missed webhook deliveries and periodic reconciliation. These sources inform the business problem. The example uses the kit’s own records. <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrderLineItem">Line quantities</a> · <a href="https://shopify.dev/docs/apps/build/webhooks">Webhook behavior</a></p>
+      <p>Shopify places order access with customer support and picking, packing and shipping with fulfillment staff. Its developer guide covers fulfillment integrations. We propose the ecommerce operations manager as sponsor because that role coordinates fulfillment and customer service. <a href="https://help.shopify.com/en/manual/your-account/users/roles/predefined-roles">Support roles</a> · <a href="https://help.shopify.com/en/manual/your-account/users/roles/role-examples">Fulfillment roles</a> · <a href="https://shopify.dev/docs/apps/build/orders-fulfillment/fulfillment-service-apps/build-for-fulfillment-services">Integration guide</a> · <a href="https://www.shopify.com/enterprise/blog/how-to-overcome-your-daily-operational-frustrations-to-focus-on-future-growth">Ecommerce operations responsibilities</a></p>
+    </details>
+    </>}
+  </div>;
+}
+
+export function PilotSheet({values, onValues, investment, onInvestment}: Pick<Props, 'values' | 'onValues' | 'investment' | 'onInvestment'>) {
+  const result = pilotValue(values);
+  const comparison = result ? [
+    { label: 'Recovered labor capacity', value: result.hours * Number(values.rate) },
+    { label: 'First-year pilot cost', value: Number(values.cost) },
+  ] : [];
+  const scale = Math.max(1, ...comparison.map(row => row.value));
+  return (
       <div className="pilot-sheet">
         <h3>Minutes saved per review</h3>
         <div role="group" className="support-actions" aria-label="Try an assumed time saving">
@@ -253,24 +270,13 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
           <button key={option} type="button" className={investment === option ? 'primary' : 'secondary'} aria-pressed={investment === option} onClick={() => onInvestment(option)}>{option}</button>)}
       </div>
       {investment && <p role="status">{investment === 'Keep manual review'
-        ? 'Jo keeps the queue. Time repeat contacts to establish the baseline.'
+        ? 'Keep the count and callback owner on the existing ticket. If that prevents the same mistakes with less effort, keep the simpler process.'
         : investment === 'Fund a connector test'
-          ? 'Engineering tests partial shipments. Jo still handles the follow-up.'
+          ? 'Ask engineering to replay the correction in both arrival orders. If the balance changes, fix the data before automating notices. Jo still owns the callback.'
           : !result ? 'Complete the worksheet to estimate the pilot’s first-year value.'
-          : result.net < 0 ? 'The pilot falls short at this saving. Check the measured time before funding it.'
-          : 'Trial the report for four weeks. Expand if measured savings cover cost and reopened cases hold steady.'}</p>}
+          : result.net < 0 ? 'The pilot falls short at this saving. Try the ticket change first and measure the time still spent chasing packing.'
+          : 'Trial the report for four weeks. Expand only if the extra time saved covers the cost without more wrong notices, delays or missed callbacks.'}</p>}
     </section>
       </div>
-    </section>}
-    </details>
-    </>}
-    {!action && <a className="secondary technical-cta" href={technicalHref}>Trace this order in the technical workspace</a>}
-    <details className="case-sources"><summary>Evidence behind the case</summary>
-      <p>Both the order line and shipment record come from the synthetic shop feed. The handoff is a recorded shipping milestone. Independent confirmation from the warehouse or proof of customer delivery would require separate records.</p>
-      <p>The café, lamps, deadline and demand sequence are fictional. The substitute uses a separate inventory fixture. Shopify distinguishes stock on hand from stock available to sell. <a href="https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/inventory-states">Inventory states</a></p>
-      <p>Shopify models total and remaining quantities for each fulfillment-order line. Its guidance also describes out-of-order or missed webhook deliveries and periodic reconciliation. These sources inform the business problem. The example uses the kit’s own records. <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrderLineItem">Line quantities</a> · <a href="https://shopify.dev/docs/apps/build/webhooks">Webhook behavior</a></p>
-      <p>Shopify places order access with customer support and picking, packing and shipping with fulfillment staff. Its developer guide covers fulfillment integrations. We propose the ecommerce operations manager as sponsor because that role coordinates fulfillment and customer service. <a href="https://help.shopify.com/en/manual/your-account/users/roles/predefined-roles">Support roles</a> · <a href="https://help.shopify.com/en/manual/your-account/users/roles/role-examples">Fulfillment roles</a> · <a href="https://shopify.dev/docs/apps/build/orders-fulfillment/fulfillment-service-apps/build-for-fulfillment-services">Integration guide</a> · <a href="https://www.shopify.com/enterprise/blog/how-to-overcome-your-daily-operational-frustrations-to-focus-on-future-growth">Ecommerce operations responsibilities</a></p>
-    </details>
-    </>}
-  </div>;
+  );
 }

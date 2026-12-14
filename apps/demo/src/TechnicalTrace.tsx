@@ -160,7 +160,7 @@ export function TechnicalTrace({
                 <div><dt>Shop’s recorded listing</dt><dd>{listing.fields.quantity} · {listing.fields.semantics}</dd></div>
               </dl>
               <p>{warehouse.fields.semantics === "net_available" ? `The fixture deducts a buffer of ${inventory.fixture.evidence.policy.inventory.buffer} from sellable stock. Inspection holds are already excluded.` : "The gross count includes stock awaiting inspection. A net publication quantity cannot be calculated."}</p>
-              <p>The listing simulation reads this separate inventory fixture. <a href={source + "scenarios/" + inventory.fixture.id + ".json"}>Stock fixture</a></p>
+              <p>The listing simulation reads this separate inventory fixture. The stock case is {inventory.fixture.id}.</p>
             </details>
           </>}
         </div>
@@ -221,16 +221,10 @@ export function TechnicalTrace({
             {archive.ruleVersion}
           </p>
           <p>Evidence IDs · {recorded.evidence.join(", ")}.</p>
-          <p>
-            Run <code>npm --prefix apps/demo test</code> to check the saved assertions against the browser evaluator. These fixtures exercise a synthetic connector.
-          </p>
+          <p>Switch between the two connector runs to compare the same order and evaluation time. Then change shipment coverage above and check whether the evidence still matches.</p>
           <p>
             <a href={source + "apps/demo/src/evaluator.ts"}>
               Browser evaluator
-            </a>{" "}
-            ·{" "}
-            <a href={source + "scenarios/partial-shipment.json"}>
-              Related CLI scenario
             </a>{" "}
             ·{" "}
             <a href={source + "packages/report/index.ts"}>Report generation</a>

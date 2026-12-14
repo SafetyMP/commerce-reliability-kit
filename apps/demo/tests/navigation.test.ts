@@ -98,7 +98,7 @@ test('selected reply opens the stock decision and carries its consequences into 
       assert(html.includes(expected!), hash);
       assert(!html.includes(hidden!), hash);
       if (hash.startsWith('#case') && hash.includes('response=')) {
-        assert.match(html, /Download shift handoff/);
+        assert.match(html, /Assign the check to packing/);
         assert.match(html, /Explore stock allocation and the sponsor decision/);
       }
     }
@@ -107,7 +107,7 @@ test('selected reply opens the stock decision and carries its consequences into 
   }
 });
 
-test('dispatch policy bookmarks restore the decision, consequences and worklist', () => {
+test('dispatch policy bookmarks restore the decision, consequences and next owner', () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
   try {
     for (const [policy, summary, risks] of [
@@ -117,8 +117,13 @@ test('dispatch policy bookmarks restore the decision, consequences and worklist'
       const html = renderToStaticMarkup(createElement(App));
       assert(html.includes(summary));
       assert.equal(html.match(/class="diagnosis caution"/g)?.length ?? 0, risks);
-      assert(html.includes('Download the shift worklist'));
-      assert.equal(html.match(/-capture.json"/g)?.length, 4);
+      assert(html.includes('Mina’s next step'));
+      assert(html.includes('beyond that simpler handoff'));
+      assert(html.includes('wrong notices, avoidable delays, missed callbacks'));
+      assert(html.includes('href="https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/commerce.md" target="_blank" rel="noopener noreferrer"'));
+      assert(html.includes('What would you fund?'));
+      assert.equal(html.match(/>Inspect order evidence</g)?.length, 4);
+      assert.doesNotMatch(html, /download=|href="data:/);
     }
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'window', descriptor); else Reflect.deleteProperty(globalThis, 'window');
@@ -132,7 +137,7 @@ test('dispatch evidence keeps all four orders on screen and earlier exercises li
     return renderToStaticMarkup(createElement(App));
   };
   try {
-    for (const hash of ['', '#case', '#case?policy=check', '#case?policy=check&trace=DEMO-1042']) {
+    for (const hash of ['#case?reply=close', '#case?reply=confirm', '#case?policy=check', '#case?policy=check&trace=DEMO-1042']) {
       const html = visit(hash);
       assert.doesNotMatch(html, /href="#(support|replay|technical)/);
       assert.match(html, /Dispatch outbox/);
@@ -142,11 +147,46 @@ test('dispatch evidence keeps all four orders on screen and earlier exercises li
     assert.match(trace, /Evidence for Linden Books/);
     assert.match(trace, /4 to send · 0 to hold/);
     assert.match(trace, /DEMO-1052 · Missing shipment page/);
-    assert.match(trace, /analyze DEMO-1052-capture.json/);
+    assert.match(trace, /After checking revisions and coverage/);
+    assert.match(trace, /Balance unknown/);
+    const held = visit('#case?policy=check&reply=close');
+    assert.match(held, /0 unsupported notices/);
+    assert.match(held, /Nobody is assigned to call Mina/);
+    const missing = visit('#case?policy=check&reply=confirm&trace=DEMO-1042&page=missing');
+    assert.match(missing, /Technical · Evidence for Mina’s Café/);
+    assert.match(missing, /Remove a shipment page/);
+    assert.match(missing, /Jo needs to call Mina/);
+    assert.match(missing, /Packing must match a complete handoff record/);
+    assert.doesNotMatch(missing, /2 units still open|2 lamps awaiting handoff/);
+    for (const hash of ['', '#case?reply=confirm&policy=all', '#support', '#replay', '#technical', '#case?packet=corrected&response=close']) {
+      assert.doesNotMatch(visit(hash), /download=|href="data:|Download |<textarea|select and copy|through the CLI/);
+    }
     assert.match(trace, /href="#case\?policy=all">Back to dispatch outbox/);
     assert.doesNotMatch(visit('#case?trace=arbitrary'), /id="trace-title"/);
     for (const hash of ['#replay', '#support', '#technical', '#workbench', '#case?packet=faulty']) {
       assert.match(visit(hash), /href="#case">Back to dispatch outbox/);
+    }
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'window', descriptor); else Reflect.deleteProperty(globalThis, 'window');
+  }
+});
+
+for (const [reply, known, unknown] of [
+  ['close', '2 outstanding units', 'outstanding balance unresolved'],
+  ['follow', 'Jo owns the callback on the 2 open units', 'The remaining quantity is unknown'],
+  ['confirm', 'Packing checks the handoff for the 2 units', 'complete handoff record'],
+] as const) test('arrival order and missing pages propagate to the ' + reply + ' response', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  try {
+    for (const order of ['', '&arrivals=reversed']) for (const gap of ['', '&page=missing']) {
+      const hash = '#case?policy=check&trace=DEMO-1042&reply=' + reply + order + gap;
+      Object.defineProperty(globalThis, 'window', { configurable: true, value: {location:{hash}} });
+      const html = renderToStaticMarkup(createElement(App));
+      assert(html.includes(gap ? unknown : known), hash);
+      assert(!html.includes(gap ? known : unknown), hash);
+      assert(html.includes(order ? '3 lamps · Hold' : '5 lamps · Send'));
+      assert(html.includes('1 to send · 3 to hold'));
+      assert.doesNotMatch(html, /download=|href="data:|<textarea/);
     }
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'window', descriptor); else Reflect.deleteProperty(globalThis, 'window');

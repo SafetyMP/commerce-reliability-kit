@@ -4,8 +4,8 @@
 
 ## Decide what the shop can promise
 
-1. [Compare three approaches to shipping emails](guides/demo-guide.md). See which customer updates would go out too soon and which could go out now.
-2. [Trace an email to its packing record](guides/demo-guide.md#inspect-order-evidence) and reproduce the check offline.
+1. [Answer Mina’s call and compare three approaches to shipping emails](guides/demo-guide.md). See which customer updates would go out too soon and which could go out now.
+2. [Trace an email to its packing record](guides/demo-guide.md#inspect-order-evidence) and change the evidence in the browser.
 3. [Compare alternatives](guides/demo-guide.md#when-the-kit-fits) and [check the limits](reference/limitations.md) before piloting a rule.
 
 ## Test an integration

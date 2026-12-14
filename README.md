@@ -1,10 +1,12 @@
 # Commerce Reliability Kit
 
-[Try the dispatch outbox](https://safetymp.github.io/commerce-reliability-kit/) · [Documentation](docs/README.md) · [Contribute](.github/CONTRIBUTING.md)
+[Answer Mina’s call](https://safetymp.github.io/commerce-reliability-kit/) · [Documentation](docs/README.md) · [Contribute](.github/CONTRIBUTING.md)
 
-**Which customers can you tell that everything shipped?** An early email can leave a customer scrambling. Delaying every update makes people wait for good news. Try sending, holding and checking the same four drafts at a fictional lighting shop.
+**Who calls Mina before pickup closes?** A carton scan triggers a shipping email. Packing corrects five lamps to three. Mina needs one for each table when her café opens at six. As Jo, decide what to tell her. Then review four fictional orders and see which customers would get a false promise or wait unnecessarily.
 
-[![The kit checks four drafts. Only Oak House has a complete recorded handoff.](docs/assets/dispatch.jpg)](https://safetymp.github.io/commerce-reliability-kit/#case?policy=check)
+[SafetyMP · The price of an early promise](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/commerce.md) traces the decision from a disputed shipment to a shop-wide test. Could recording the count and callback owner in the existing ticket work as well as a shared report?
+
+[![Mina’s packing slip, the corrected count and three ways to respond](docs/assets/dispatch.jpg)](https://safetymp.github.io/commerce-reliability-kit/#case)
 
 The Node.js CLI and TypeScript library let integration teams replay corrected, duplicated and missing shipment records offline. Check a connector against 24 synthetic scenarios or bring normalized records. The [notice review](docs/guides/demo-guide.md#check-a-real-integration-offline) distinguishes an open order from an unknown balance. The kit never contacts a store or sends email.
 

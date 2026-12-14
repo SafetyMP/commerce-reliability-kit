@@ -1,4 +1,4 @@
-import { batchHref, drafts, readPolicy, readTrace } from "./outbox.ts";
+import { batchHref, drafts, readCall, readPolicy, readTrace } from "./outbox.ts";
 import { Outbox } from "./Outbox.tsx";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -55,6 +55,7 @@ function link(view: string, state: Selection) {
 }
 const hash = () => (typeof window === "undefined" ? "" : window.location.hash);
 export function App() {
+  const [call, setCall] = useState(() => readCall(hash()));
   const [policy, setPolicy] = useState(() => readPolicy(hash()));
   const [trace, setTrace] = useState(() => readTrace(hash()));
   const [view, setView] = useState(initialView);
@@ -72,6 +73,7 @@ export function App() {
     () =>
       observeHash(window, (nextView) => {
         setView(nextView);
+        setCall(readCall(hash()));
         setPolicy(readPolicy(hash()));
         setTrace(readTrace(hash()));
         setSelected(readHash(hash()));
@@ -90,13 +92,14 @@ export function App() {
         <div>
           <b><a className="brand" href="#case">Commerce Reliability Kit</a></b>
           {view === "case" && !trace
-            ? <a href={batchHref(policy, drafts[0])}>Inspect order evidence</a>
-            : <a href={batchHref(policy)}>Back to dispatch outbox</a>}
+            ? <a href={batchHref(policy, drafts[0], call)}>Technical evidence</a>
+            : <a href={batchHref(policy, undefined, view === "case" ? call : undefined)}>Back to dispatch outbox</a>}
         </div>
       </nav>
       <main className={view === "case" ? "shop-page" : ""} id="main" ref={main} tabIndex={-1}>
         {view === "case" ? (
-          <Outbox trace={trace} policy={policy} setPolicy={setPolicy} />
+          <Outbox trace={trace} policy={policy} setPolicy={setPolicy} call={call} setCall={setCall}
+            values={values} onValues={setValues} investment={investment} onInvestment={setInvestment} />
         ) : view === "replay" ? (
           <CartonReplay options={selected} onChange={change} />
         ) : view === "support" ? (

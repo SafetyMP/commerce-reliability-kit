@@ -1,5 +1,6 @@
 /* Customer notices are staged against one batch of independent order records. */
 body:has(.shop-page) {
+  min-height: 100vh;
   background: #271816;
   color: #fff8e5;
 }
@@ -154,4 +155,49 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
   .notice-trace { margin-top: 10px; }
   .trace-columns { grid-template-columns: 1fr; }
   .outbox aside { align-items: start; }
+}
+
+/* The call, shift and investment use the same decision and evidence. */
+.outbox { row-gap: 52px; }
+.shop .jump-slip { display: none; }
+@media (max-width: 790px) {
+  .shop .jump-slip { display: inline-block; margin-top: 14px; background: #ffbe54; border-color: #ffbe54; color: #29130c; padding-inline: 16px; }
+  .shop .jump-slip:hover { background: #ffdda4; }
+}
+.customer-call blockquote { margin: 20px 0; padding-left: 20px; border-left: 3px solid #ffbe54; font: 1.46rem/1.35 Georgia, serif; }
+.customer-call cite { display: block; margin-top: 8px; font: 600 .93rem/1.55 system-ui, sans-serif; color: #ffcf80; }
+.call-stakes { color: #f5dbbe; }
+.ticket-call .slip-line { display: flex; align-items: center; justify-content: space-between; border-block: 1px dashed #bda994; gap: 8px; padding: 14px 0; }
+.ticket-call fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ticket-call legend { font-size: 1.13rem; font-weight: 650; padding: 0; }
+.ticket-call button { display: block; width: 100%; margin-top: 7px; min-height: 44px; padding: 8px 14px; }
+.ticket-call button:hover, .outbox-pilot .pilot-sheet button:hover { background: #ffe2aa; color: #29130c; }
+.ticket-call button[aria-pressed=true] { background: #6e391a; color: #fff9eb; }
+.ticket-call .continue { background: #ffbe54; border-color: #c28638; color: #29130c; }
+.ticket-call .slip-balance { padding: 10px 14px; border-radius: 4px; background: #f4e2be; font-weight: 650; }
+.ticket-call .answer:not(:empty) { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #bda994; }
+.ticket-call .answer p { margin-block: 6px 12px; }
+.page-switch { display: flex; align-items: center; gap: 9px; min-height: 38px; cursor: pointer; }
+.page-switch input { accent-color: #9c471d; width: 20px; height: 20px; margin: 0; }
+.batch, .dispatch-paper { padding-top: 26px; border-top: 1px solid #74513c; }
+.batch h2, .outbox-pilot .shop h2 { font: 400 clamp(2rem, 3.45vw, 2.8rem)/1.05 Georgia, serif; letter-spacing: -.035em; }
+.batch .outcome h3 { font-size: 1.55rem; color: #ffcb70; }
+.batch .outcome p { margin-block: 10px; }
+.shift { padding: 14px 19px 5px; margin: 20px 0; background: #3c251b; border-left: 3px solid #ffbe54; }
+.outbox .notice-trace, .outbox-pilot { margin: 0; }
+.outbox-pilot { grid-column: 1/-1; border-top: 1px solid #74513c; padding-top: 30px; display: grid; align-items: start; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 82px); }
+.outbox-pilot > * { min-width: 0; }
+.outbox-pilot .pilot-sheet { color: #3e241b; background: #fff9eb; }
+.outbox-pilot .support-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.outbox-pilot .support-actions button { flex: 1 1 auto; min-height: 44px; }
+.outbox-pilot .pilot-sheet :focus-visible { outline-color: #8d440c; }
+.outbox h2[tabindex="-1"] { scroll-margin-top: 18px; outline: 0; }
+.shop .case-story { color: #ffcf80; font-size: .94rem; }
+.shop .technical-open { margin-top: 14px; display: inline-block; color: #ffcf80; }
+@media (max-width:790px) {
+  .outbox { row-gap: 28px; }
+  .outbox-pilot { grid-template-columns: 1fr; gap: 20px; }
+  .customer-call blockquote { font-size: 1.2rem; margin: 12px 0; }
+  .customer-call .call-stakes { margin: 0; }
+  .dispatch-paper { padding-top: 0; border: 0; }
 }

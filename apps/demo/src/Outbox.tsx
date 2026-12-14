@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, type ComponentProps } from 'react';
+import { actionLabels, replyForBalance, PilotSheet, type SupportAction } from './CommerceCase.tsx';
 import { evaluationTime } from './carton.ts';
-import { batchHref, drafts, policies, replayCafe, simulate, worklist, type Draft, type Policy } from './outbox.ts';
+import { batchHref, notices, policies, simulate, type Call, type Draft, type Policy } from './outbox.ts';
 
 function ShopWindow() {
   return <svg className="window" viewBox="0 0 460 145" aria-hidden="true" fill="none">
@@ -51,36 +52,32 @@ function Lamps({ count, shipped }: { count: number; shipped: number | undefined 
   </span>;
 }
 
-function CorrectionTest() {
-  const [reverse, setReverse] = useState(false);
-  const { balance, lastCount, events } = replayCafe(reverse);
-  return <div className="correction-test">
-    <h3>Would the fix survive a late message?</h3>
-    <p>A system that trusts the last arrival can undo a correction. Try the same two records in either order.</p>
-    <button type="button" aria-pressed={reverse} onClick={() => setReverse(!reverse)}>Reverse arrival order</button>
-    <div aria-live="polite" aria-atomic="true">
-      <p>Counts as received · {events.map(event => event.fields.quantity).join(' → ')}</p>
-      <p><strong>Last arrival</strong> · {lastCount} lamps · {lastCount === drafts[0]!.ordered ? 'Send' : 'Hold'}<br/>
-        <strong>Latest packing revision</strong> · {balance?.shipped} lamps · {balance?.remaining} still open</p>
-    </div>
-    <p>Keep the café’s email on hold in both runs. Test both arrival orders before enabling the corrected rule.</p>
-  </div>;
-}
+type Props = {
+  policy: Policy | null;
+  trace: Draft | undefined;
+  call: Call;
+  setCall: (change: Call) => void;
+  setPolicy: (choice: Policy) => void;
+} & ComponentProps<typeof PilotSheet>;
 
-function NoticeTrace({ row, policy }: { row: Draft; policy: Policy | null }) {
+function NoticeTrace({ row, orders, policy, call, change }: {
+  row: Draft; orders: Draft[]; policy: Policy | null; call: Call; change: (patch: Partial<Call>) => void;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: 'start' });
-  }, [row]);
+  }, [row.orderId]);
   const page = row.evidence.coverage.find(scope => scope.resource === 'shipments')!;
   const events = row.evidence.observations.filter(event => event.entityType === 'shipment');
-  const release = policy && simulate(policy).rows.find(draft => draft.orderId === row.orderId)!.send;
+  const release = policy && simulate(policy, orders).rows.find(draft => draft.orderId === row.orderId)!.send;
+  const last = events.at(-1)!.fields;
+  const shortcut = last.milestone === 'voided' ? 0 : last.quantity!;
   return <section className="notice-trace" aria-labelledby="trace-title">
-    <h2 tabIndex={-1} ref={heading} id="trace-title">Evidence for {row.customer}</h2>
+    <h2 tabIndex={-1} ref={heading} id="trace-title">Technical · Evidence for {row.customer}</h2>
     <div className="trace-orders" aria-label="Order records" role="group">
-      {drafts.map(item => <a key={item.orderId} aria-current={item === row ? 'true' : undefined}
-        href={batchHref(policy, item)}>{item.customer}</a>)}
+      {orders.map(item => <a key={item.orderId} aria-current={item === row ? 'true' : undefined}
+        href={batchHref(policy, item, call)}>{item.customer}</a>)}
     </div>
     <div className="trace-columns">
       <div>
@@ -89,67 +86,133 @@ function NoticeTrace({ row, policy }: { row: Draft; policy: Policy | null }) {
           ? row.balance.shipped + ' of ' + row.ordered + ' recorded at handoff. ' + row.balance.remaining + ' still open.'
           : 'The shop cannot confirm an exact balance.'} {row.record}</p>
         <p><strong>{row.decision === 'supported' ? 'Full handoff supported.' : 'Hold the full shipment notice.'}</strong> {row.task}</p>
-        {row === drafts[0] && <CorrectionTest />}
-        <a href={batchHref(policy)}>Back to the dispatch outbox ↑</a>
+        <a href={batchHref(policy, undefined, call)}>Back to the dispatch outbox ↑</a>
       </div>
       <div>
         <h3>{row.orderId} · {page.status === 'complete' ? 'All pages supplied' : 'Missing shipment page'}</h3>
-        <p>Two updates to the same carton, in arrival order. All times are UTC.</p>
+        <p>Two messages about one carton. At {evaluationTime.slice(11,16)} UTC the shop has these records in arrival order.</p>
         <ol>{events.map(event => <li key={event.id}>
           {event.ingestedAt!.slice(11,16)} received · {event.updatedTime!.slice(11,16)} revised · {event.fields.quantity} lamps {event.fields.milestone === 'voided' ? 'voided' : 'handed off'}
         </li>)}</ol>
-        <p>After <a href="https://github.com/SafetyMP/commerce-reliability-kit#quick-start">building the kit</a>, save the <a {...captureLink(row)}>JSON capture</a> in the project root and run</p>
-        <code>node dist/packages/cli/index.js analyze {row.orderId}-capture.json --at {evaluationTime} --format handoff</code>
+        <div className="correction-test">
+          <h3>Can the last message answer the question?</h3>
+          <div aria-live="polite">
+            <p><strong>Last arrival</strong> · {shortcut} lamps · {shortcut === row.ordered ? 'Send' : 'Hold'}<br/>
+              <strong>After checking revisions and coverage</strong> · {row.balance ? row.balance.shipped + ' lamps · ' + row.balance.remaining + ' still open' : 'Balance unknown'}</p>
+          </div>
+          {row === orders[0] ? <>
+            <button type="button" aria-pressed={call.reverse}
+              onClick={() => change({reverse: !call.reverse})}>Reverse arrival order</button>
+            <label className="page-switch"><input type="checkbox" checked={call.missing}
+              onChange={e => change({missing: e.currentTarget.checked})}/> Remove a shipment page</label>
+            <p>Try both arrival orders. Check the newest source revision first. If a page is missing the exact balance stays unknown.</p>
+          </> : <a href={batchHref(policy, orders[0], call)}>Test arrival order and missing pages on Mina’s carton</a>}
+        </div>
       </div>
     </div>
   </section>;
 }
 
-function captureLink(row: Draft) {
-  return {
-    href: 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(row.evidence, null, 2)),
-    download: row.orderId + '-capture.json',
-  };
+function goTo(id: string) {
+  const heading = document.getElementById(id);
+  heading?.focus({ preventScroll: true });
+  heading?.scrollIntoView({ block: 'start' });
 }
 
-export function Outbox({ policy, setPolicy, trace }: { trace: Draft | undefined; policy: Policy | null; setPolicy: (p: Policy) => void }) {
-  const trial = policy && simulate(policy);
+export function Outbox({ policy, setPolicy, trace, call, setCall, ...pilot }: Props) {
+  const orders = notices(call);
+  const current = orders.find(row => row.orderId === trace?.orderId);
+  const cafe = orders[0]!;
+  const trial = policy && simulate(policy, orders);
+  const reply = call.reply && replyForBalance(cafe.balance?.remaining, call.reply);
+  function change(patch: Partial<Call>) {
+    const next = { ...call, ...patch };
+    setCall(next);
+    window.history.replaceState(null, '', batchHref(policy, trace, next));
+  }
   function choose(choice: Policy) {
     setPolicy(choice);
-    window.history.replaceState(null, '', batchHref(choice, trace));
+    window.history.replaceState(null, '', batchHref(choice, trace, call));
   }
   return <div className="outbox" data-case-opening="commerce">
-    <section className="shop" aria-labelledby="outbox-title">
-      <p className="edition">North Quay Lighting · Operations simulation</p>
-      <h1 id="outbox-title">Can we send the <br/>“all shipped” email?</h1>
-      <p className="premise">You run this lighting shop. Four carton scans triggered four drafts. Mina’s café opens tonight. If you promise all five lamps too soon, she could miss her last chance to arrange pickup.</p>
+    <section className="shop customer-call" aria-labelledby="outbox-title">
+      <p className="edition">North Quay Lighting · Service desk</p>
+      <h1 id="outbox-title">Five tables.<br/>One shipping notice.</h1>
+      <p className="premise">You’re Jo at the lighting shop. A carton scan just triggered an email to Mina. Her café opens at six. She still has time to pick up any missing lamps.</p>
+      <button className="jump-slip" type="button" onClick={() => goTo('call-title')}>Check Mina’s packing slip ↓</button>
       <ShopWindow/>
-      <fieldset>
-        <legend>What should the shop do?</legend>
-        <div className="choices">
-          {(Object.keys(policies) as Policy[]).map(key =>
-            <button type="button" key={key} aria-pressed={policy === key} onClick={() => choose(key)}>{policies[key]}</button>)}
-        </div>
-      </fieldset>
-      <div className="outcome" aria-live="polite" aria-atomic="true">
-        {trial ? <>
-          <h2>{trial.sent} to send · {trial.held} to hold</h2>
-          <p>{trial.unsupported
-            ? 'Three promises lack support. Two orders still have lamps awaiting handoff and one shipment record is incomplete.'
-            : trial.delayed
-              ? 'You avoided every unsupported promise, but Oak House would wait even though its whole order is accounted for.'
-              : 'Oak House gets its update. Packing checks the two incomplete orders. Support holds the fourth email until the missing page arrives.'}</p>
-          <a download="dispatch-worklist.txt" href={'data:text/plain;charset=utf-8,' + encodeURIComponent(worklist(policy))}>Download the shift worklist</a>
-        </> : <p>Move the quantity check ahead of the email. The kit compares each draft with packing records so staff can focus on exceptions.</p>}
+      <blockquote>“Your email says a carton shipped. Can I count on all five tonight?”<cite>Mina · Café owner</cite></blockquote>
+      <p className="call-stakes">Who follows up on the rest of the order? Interrupt packing and the next order waits. Close the call too soon and Mina could miss pickup.</p>
+    </section>
+    <section className="manifest" aria-labelledby="call-title">
+      <div className="paper ticket-call">
+        <div className="folio"><span>Order 1042 · 10:15 UTC</span><span className="barcode" aria-hidden="true"/></div>
+        <h2 id="call-title" tabIndex={-1}>Mina’s packing slip</h2>
+        <div className="slip-line"><strong>Five table lamps</strong><Lamps count={5} shipped={cafe.balance?.shipped}/></div>
+        <p>10:06 · Packing records five lamps.<br/>10:08 · Packing corrects the count to three.</p>
+        <label className="page-switch"><input type="checkbox" checked={call.missing} onChange={e => change({missing:e.currentTarget.checked})}/> Shipment page missing</label>
+        <p className="slip-balance" aria-live="polite">{cafe.balance
+          ? cafe.balance.shipped + ' recorded · ' + cafe.balance.remaining + ' still open'
+          : 'Balance unknown · another shipment may be missing'}</p>
+        <fieldset>
+          <legend>What will you tell Mina?</legend>
+          {(Object.keys(actionLabels) as SupportAction[]).map(key =>
+            <button type="button" key={key} aria-pressed={call.reply === key}
+              onClick={() => change({reply:key})}>{actionLabels[key]}</button>)}
+        </fieldset>
+        <div className="answer" aria-live="polite">{reply && <>
+          <strong>Jo · “{reply.reply}”</strong>
+          <p>{reply.work}</p>
+          <p>{call.reply === 'close' ? 'Mina may skip pickup. Reopen the call by choosing another reply.'
+            : call.reply === 'follow' ? 'Mina waits for Jo. Call before the pickup window closes.'
+            : 'The next order waits while packing checks. Jo still owes Mina an update.'}</p>
+          <button className="continue" type="button" onClick={() => goTo('batch-title')}>Review all four notices ↓</button>
+        </>}</div>
+        {!reply && <p className="fine">Choose a reply. Then use the kit to check four emails before they go out. No messages are sent.</p>}
       </div>
     </section>
-    <section className="manifest" aria-labelledby="manifest-title">
+    {(reply || policy) && <>
+      <section className="shop batch" aria-labelledby="batch-title">
+        <p className="edition">Next · Operations manager</p>
+        <h2 id="batch-title" tabIndex={-1}>Who else is waiting?</h2>
+        <p>The shop also drafts an “all shipped” email after the first scan. Four drafts are waiting, including Mina’s. Should you trust the scan, stop the queue or check each order against packing’s latest count?</p>
+        <fieldset>
+          <legend>What should the shop do?</legend>
+          <div className="choices">
+            {(Object.keys(policies) as Policy[]).map(key =>
+              <button type="button" key={key} aria-pressed={policy === key} onClick={() => choose(key)}>{policies[key]}</button>)}
+          </div>
+        </fieldset>
+        <div className="outcome" aria-live="polite" aria-atomic="true">
+          {trial ? <>
+            <h3>{trial.sent} to send · {trial.held} to hold</h3>
+            <p><strong>{trial.unsupported} unsupported notices · {trial.delayed} unnecessary {trial.delayed === 1 ? 'delay' : 'delays'}</strong></p>
+            <p>{trial.unsupported
+              ? 'Three customers would get promises the shop cannot support. Oak House is the only complete handoff.'
+              : trial.delayed
+                ? 'Oak House now waits despite its complete order. Two messages describe one carton.'
+                : 'Oak House gets its update. Packing investigates the void at Studio West. The integration owner retrieves the missing page for Linden Books.'}</p>
+            <div className="shift">
+              <strong>Mina’s next step</strong>
+              <p>{policy === 'all' ? 'Stop the unsupported email and have Jo correct the promise.'
+                : !reply ? 'Choose Jo’s reply above to give someone the next action.'
+                : call.reply === 'close' ? 'The email is on hold. Jo closed the call. Nobody is assigned to call Mina before pickup ends. Reopen the call and assign a callback.'
+                : call.reply === 'confirm' ? reply.work + ' Jo needs to call Mina with the result before pickup closes.'
+                : reply.work}</p>
+              {call.missing && <p>The integration owner needs to recover Mina’s missing page before Jo quotes a balance.</p>}
+            </div>
+            <button type="button" onClick={() => goTo('pilot-title')}>Compare manual review and a pilot ↓</button>
+          </> : <p>Try each policy. Watch for both early promises and avoidable delays.</p>}
+        </div>
+        {!current && <a className="technical-open" href={batchHref(policy, cafe, call)}>Technical · Test the packing correction ↓</a>}
+      </section>
+    <section className="manifest dispatch-paper" aria-labelledby="manifest-title">
       <div className="paper">
         <div className="folio"><span>28 Oct 2026 · 10:15 UTC</span><span className="barcode" aria-hidden="true"/></div>
         <h2 id="manifest-title">Dispatch outbox</h2>
         <p className="envelope"><svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true" stroke="currentColor" strokeWidth="1.8" fill="none"><rect x="1" y="3" width="22" height="16" rx="2"/><path d="m2 5 10 7L22 5"/></svg>“All the lamps in your order have shipped.”</p>
         <p className="guide">Open a row to check the packing record.</p>
-        {drafts.map((row, i) => {
+        {orders.map((row, i) => {
           const result = trial?.rows[i];
           const status = !result ? 'Draft' : result.send ? 'Send' : 'Hold';
           const mismatch = result && result.send !== (row.decision === 'supported');
@@ -170,20 +233,29 @@ export function Outbox({ policy, setPolicy, trace }: { trace: Draft | undefined;
             <div className="record">
               <p>{row.record}</p>
               <p>{row.task}</p>
-              <a href={batchHref(policy, row)}>Inspect order evidence</a> · <a {...captureLink(row)}>Download order capture (JSON)</a>
+              <a href={batchHref(policy, row, call)}>Inspect order evidence</a>
             </div>
           </details>;
         })}
         <p className="fine">Synthetic orders. No emails go out. The shop records handoff to a carrier. Delivery requires separate evidence.</p>
       </div>
     </section>
-    {trace && <NoticeTrace row={trace} policy={policy} />}
-    <aside aria-label="Dispatch review">
-      {trial ? <p><strong>{trial.unsupported} unsupported notices · {trial.delayed} unnecessary delays.</strong> {trial.unsupported || trial.delayed
-        ? 'Try checking each order to see which customer can receive an update now.'
-        : 'Test Mina’s correction in both arrival orders before adopting this rule.'}</p>
-        : <p>Check the records behind each draft to see which customers can count on a full shipment.</p>}
-      {!trace && <a href={batchHref(policy, drafts[0])}>Test Mina’s correction ↓</a>}
-    </aside>
+    </>}
+    {current && <NoticeTrace row={current} orders={orders} policy={policy} call={call} change={change} />}
+    {trial && <section className="outbox-pilot" aria-labelledby="pilot-title">
+      <div className="shop">
+        <p className="edition">Decision · Operations budget</p>
+        <h2 tabIndex={-1} id="pilot-title">Is a shared report worth a trial?</h2>
+        <p>Today Jo calls packing to reconstruct the order. First try a small change in the existing shop software. Have packing record the corrected count and name the person who will call back. How much more time would a shared report save?</p>
+        <p>{trial.unsupported ? 'Time the calls needed to correct the three unsupported notices.' :
+          trial.delayed ? 'Include time spent handling inquiries from customers waiting for valid updates.' :
+          'Time the three exceptions separately from Oak House’s routine update.'}</p>
+        <p>Try saving 10 or 15 minutes beyond that simpler handoff. Start with 40 reviews a month, $48 an hour and $4,800 in first-year costs. The estimate values staff time, not cash savings.</p>
+        <p><strong>Four weeks on the service desk</strong> · Have the operations manager compare similar orders under both approaches. Count wrong notices, avoidable delays, missed callbacks and staff minutes per order.</p>
+        <button type="button" onClick={() => goTo('call-title')}>Change Jo’s reply ↑</button>
+        <p><a className="case-story" href="https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/commerce.md" target="_blank" rel="noopener noreferrer">SafetyMP · The price of an early promise (opens in a new tab)</a></p>
+      </div>
+      <PilotSheet {...pilot}/>
+    </section>}
   </div>;
 }

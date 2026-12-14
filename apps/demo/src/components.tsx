@@ -4,14 +4,13 @@ import { policyLabels } from './evaluator.ts';
 import { totalText } from './reports.ts';
 import type { Policy, PolicyKey, RunReport, SourceFacts, Status } from './types.ts';
 
-export type IconName = 'library' | 'workbench' | 'report' | 'compare' | 'arrow' | 'play' | 'download' | 'search' | 'check' | 'box' | 'reset';
+export type IconName = 'library' | 'workbench' | 'report' | 'compare' | 'arrow' | 'play' | 'search' | 'check' | 'box' | 'reset';
 const paths: Record<IconName, ReactNode> = {
   library: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
   workbench: <><path d="m4 7 5 5-5 5m9 0h7"/></>,
   report: <><path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8m-8 4h6"/></>,
   compare: <><path d="M8 3v18m8-18v18M4 7l4-4 4 4m0 10 4 4 4-4"/></>,
   arrow: <path d="M4 12h16m-6-6 6 6-6 6"/>, play: <path d="m8 4 12 8-12 8z"/>,
-  download: <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>,
   search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
   check: <path d="m5 12 4 4L19 6"/>,
   box: <><path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9M7.5 5.5l9 5"/></>,
