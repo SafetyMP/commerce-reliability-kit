@@ -23,7 +23,8 @@ Push the reviewed change through the repository's permitted branch/PR process. R
 Build with the intended base, inspect it, and preview as in [development](development.md). In a browser, exercise the actual production output at the subpath, then repeat on the URL returned by Pages:
 
 - Open the outbox at the project subpath. Sending all should show three unsupported promises, holding all should delay one supported update and checking each should release only Oak House. Verify the worklist and a downloaded capture against the CLI.
-- Open the desk at `#support`, then open the technical reference through the navigation and an old workbench bookmark. Verify refresh and browser history.
+- Inspect a packing record in the outbox, switch from the café to Linden Books and verify its missing page. Refresh, then return to the same policy.
+- Check the separate `#support`, `#technical`, `#replay` and old workbench bookmarks. Each should offer a direct return to dispatch. Verify refresh and browser history.
 - Check that case packet and support action reach the selected trace, each comparison changes the visible assertion, and a bookmarked partial capture still shows an unknown balance. Verify the pilot worksheet and sponsor choice survive a visit to technical evidence.
 - Check local assets, console errors, keyboard navigation, and narrow and wide layouts. Inspect the production screenshot for synthetic records only.
 

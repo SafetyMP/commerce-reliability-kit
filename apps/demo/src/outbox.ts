@@ -82,3 +82,34 @@ export function worklist(policy: Policy) {
     ].join('\n')),
   ].join('\n\n') + '\n';
 }
+
+export type Draft = typeof drafts[number];
+
+export function readTrace(hash: string): Draft | undefined {
+  const id = new URLSearchParams(hash.split('?')[1]).get('trace');
+  return drafts.find(row => row.orderId === id);
+}
+
+export function batchHref(policy: Policy | null, trace?: Draft) {
+  const q = new URLSearchParams();
+  if (policy) q.set('policy', policy);
+  if (trace) q.set('trace', trace.orderId);
+  return q.size ? '#case?' + q : '#case';
+}
+
+// Replay only the café's two recorded revisions. Keep source revisions, identity
+// and coverage fixed. Changing the arrival order cannot change the order itself.
+export function replayCafe(reverse: boolean) {
+  const row = drafts[0]!;
+  const capture = structuredClone(row.evidence);
+  const events = capture.observations.filter(event => event.entityType === 'shipment');
+  const times = events.map(event => event.ingestedAt!);
+  if (reverse) {
+    events.reverse();
+    events.forEach((event, i) => { event.ingestedAt = times[i]!; });
+    capture.observations = [...capture.observations.filter(event => event.entityType !== 'shipment'), ...events];
+  }
+  const { checks } = fulfillment(new Context(capture, evaluationTime));
+  const { balance, decision } = reviewShipmentNotice(checks, 'shop', row.orderId);
+  return { capture, events, balance, decision, lastCount: events.at(-1)!.fields.quantity! };
+}

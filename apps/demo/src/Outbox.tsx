@@ -1,4 +1,6 @@
-import { drafts, policies, simulate, worklist, type Policy } from './outbox.ts';
+import { useEffect, useRef, useState } from 'react';
+import { evaluationTime } from './carton.ts';
+import { batchHref, drafts, policies, replayCafe, simulate, worklist, type Draft, type Policy } from './outbox.ts';
 
 function ShopWindow() {
   return <svg className="window" viewBox="0 0 460 145" aria-hidden="true" fill="none">
@@ -49,17 +51,78 @@ function Lamps({ count, shipped }: { count: number; shipped: number | undefined 
   </span>;
 }
 
-export function Outbox({ policy, setPolicy }: { policy: Policy | null; setPolicy: (p: Policy) => void }) {
+function CorrectionTest() {
+  const [reverse, setReverse] = useState(false);
+  const { balance, lastCount, events } = replayCafe(reverse);
+  return <div className="correction-test">
+    <h3>Would the fix survive a late message?</h3>
+    <p>A system that trusts the last arrival can undo a correction. Try the same two records in either order.</p>
+    <button type="button" aria-pressed={reverse} onClick={() => setReverse(!reverse)}>Reverse arrival order</button>
+    <div aria-live="polite" aria-atomic="true">
+      <p>Counts as received · {events.map(event => event.fields.quantity).join(' → ')}</p>
+      <p><strong>Last arrival</strong> · {lastCount} lamps · {lastCount === drafts[0]!.ordered ? 'Send' : 'Hold'}<br/>
+        <strong>Latest packing revision</strong> · {balance?.shipped} lamps · {balance?.remaining} still open</p>
+    </div>
+    <p>Keep the café’s email on hold in both runs. Test both arrival orders before enabling the corrected rule.</p>
+  </div>;
+}
+
+function NoticeTrace({ row, policy }: { row: Draft; policy: Policy | null }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: 'start' });
+  }, [row]);
+  const page = row.evidence.coverage.find(scope => scope.resource === 'shipments')!;
+  const events = row.evidence.observations.filter(event => event.entityType === 'shipment');
+  const release = policy && simulate(policy).rows.find(draft => draft.orderId === row.orderId)!.send;
+  return <section className="notice-trace" aria-labelledby="trace-title">
+    <h2 tabIndex={-1} ref={heading} id="trace-title">Evidence for {row.customer}</h2>
+    <div className="trace-orders" aria-label="Order records" role="group">
+      {drafts.map(item => <a key={item.orderId} aria-current={item === row ? 'true' : undefined}
+        href={batchHref(policy, item)}>{item.customer}</a>)}
+    </div>
+    <div className="trace-columns">
+      <div>
+        <h3>{policy ? policies[policy] + (release ? ' → Send' : ' → Hold') : 'Draft awaiting a decision'}</h3>
+        <p>{row.balance
+          ? row.balance.shipped + ' of ' + row.ordered + ' recorded at handoff. ' + row.balance.remaining + ' still open.'
+          : 'The shop cannot confirm an exact balance.'} {row.record}</p>
+        <p><strong>{row.decision === 'supported' ? 'Full handoff supported.' : 'Hold the full shipment notice.'}</strong> {row.task}</p>
+        {row === drafts[0] && <CorrectionTest />}
+        <a href={batchHref(policy)}>Back to the dispatch outbox ↑</a>
+      </div>
+      <div>
+        <h3>{row.orderId} · {page.status === 'complete' ? 'All pages supplied' : 'Missing shipment page'}</h3>
+        <p>Two updates to the same carton, in arrival order. All times are UTC.</p>
+        <ol>{events.map(event => <li key={event.id}>
+          {event.ingestedAt!.slice(11,16)} received · {event.updatedTime!.slice(11,16)} revised · {event.fields.quantity} lamps {event.fields.milestone === 'voided' ? 'voided' : 'handed off'}
+        </li>)}</ol>
+        <p>After <a href="https://github.com/SafetyMP/commerce-reliability-kit#quick-start">building the kit</a>, save the <a {...captureLink(row)}>JSON capture</a> in the project root and run</p>
+        <code>node dist/packages/cli/index.js analyze {row.orderId}-capture.json --at {evaluationTime} --format handoff</code>
+      </div>
+    </div>
+  </section>;
+}
+
+function captureLink(row: Draft) {
+  return {
+    href: 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(row.evidence, null, 2)),
+    download: row.orderId + '-capture.json',
+  };
+}
+
+export function Outbox({ policy, setPolicy, trace }: { trace: Draft | undefined; policy: Policy | null; setPolicy: (p: Policy) => void }) {
   const trial = policy && simulate(policy);
   function choose(choice: Policy) {
     setPolicy(choice);
-    window.history.replaceState(null, '', '#case?policy=' + choice);
+    window.history.replaceState(null, '', batchHref(choice, trace));
   }
   return <div className="outbox" data-case-opening="commerce">
     <section className="shop" aria-labelledby="outbox-title">
       <p className="edition">North Quay Lighting · Operations simulation</p>
       <h1 id="outbox-title">Can we send the <br/>“all shipped” email?</h1>
-      <p className="premise">You run this lighting shop. Your system drafted four emails when cartons were scanned. A café opens tonight. A wrong promise could cost the owner her last chance to collect missing lamps.</p>
+      <p className="premise">You run this lighting shop. Four carton scans triggered four drafts. Mina’s café opens tonight. If you promise all five lamps too soon, she could miss her last chance to arrange pickup.</p>
       <ShopWindow/>
       <fieldset>
         <legend>What should the shop do?</legend>
@@ -75,9 +138,9 @@ export function Outbox({ policy, setPolicy }: { policy: Policy | null; setPolicy
             ? 'Three promises lack support. Two orders still have lamps awaiting handoff and one shipment record is incomplete.'
             : trial.delayed
               ? 'You avoided every unsupported promise, but Oak House would wait even though its whole order is accounted for.'
-              : 'Oak House gets its update. The kit catches two incomplete orders and one missing page before the shop promises too much.'}</p>
+              : 'Oak House gets its update. Packing checks the two incomplete orders. Support holds the fourth email until the missing page arrives.'}</p>
           <a download="dispatch-worklist.txt" href={'data:text/plain;charset=utf-8,' + encodeURIComponent(worklist(policy))}>Download the shift worklist</a>
-        </> : <p>The kit checks each draft against packing records. Compare all three choices on the same orders.</p>}
+        </> : <p>Move the quantity check ahead of the email. The kit compares each draft with packing records so staff can focus on exceptions.</p>}
       </div>
     </section>
     <section className="manifest" aria-labelledby="manifest-title">
@@ -107,17 +170,20 @@ export function Outbox({ policy, setPolicy }: { policy: Policy | null; setPolicy
             <div className="record">
               <p>{row.record}</p>
               <p>{row.task}</p>
-              <a href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(row.evidence, null, 2))} download={row.orderId + '-capture.json'}>Download order capture (JSON)</a>
+              <a href={batchHref(policy, row)}>Inspect order evidence</a> · <a {...captureLink(row)}>Download order capture (JSON)</a>
             </div>
           </details>;
         })}
         <p className="fine">Synthetic orders. No emails go out. The shop records handoff to a carrier. Delivery requires separate evidence.</p>
       </div>
     </section>
-    <aside aria-label="Explore this case">
-      <a href="#replay">Replay Mina’s carton correction →</a>
-      <a href="#support">Take the service desk call →</a>
-      <a href="https://github.com/SafetyMP/commerce-reliability-kit/blob/main/docs/guides/demo-guide.md#check-a-real-integration-offline">Test a connector →</a>
+    {trace && <NoticeTrace row={trace} policy={policy} />}
+    <aside aria-label="Dispatch review">
+      {trial ? <p><strong>{trial.unsupported} unsupported notices · {trial.delayed} unnecessary delays.</strong> {trial.unsupported || trial.delayed
+        ? 'Try checking each order to see which customer can receive an update now.'
+        : 'Test Mina’s correction in both arrival orders before adopting this rule.'}</p>
+        : <p>Check the records behind each draft to see which customers can count on a full shipment.</p>}
+      {!trace && <a href={batchHref(policy, drafts[0])}>Test Mina’s correction ↓</a>}
     </aside>
   </div>;
 }

@@ -12,6 +12,14 @@ Open each row and compare the revised count, duplicate, canceled handoff and mis
 
 All four orders are fictional. No message is sent. These outcomes establish behavior on the supplied inputs alone. For a pilot, compare both rules on the same historical drafts, independently confirm the final handoffs and track incorrect notices, unnecessary delays and staff time per reviewed order. Count missing records separately.
 
+## Inspect order evidence
+
+Choose **Inspect order evidence** at the top of the outbox or inside any order. The selected policy stays in place while you review the order. The [corrected count](https://safetymp.github.io/commerce-reliability-kit/#case?policy=check&trace=DEMO-1042) arrived before the original count. The latest revision records three lamps, so the shop should keep two open. Switch to Linden Books to see why a missing page leaves the balance unknown.
+
+In Mina’s record, select **Reverse arrival order**. The last message now says three lamps instead of five. The latest packing revision still supports three. This test shows why a correction should be tested in both arrival orders before customer emails are enabled. The downloaded capture always contains the original arrivals.
+
+Use **Back to the dispatch outbox** to return to the four drafts. Each evidence view includes a downloadable capture and a command for checking the same result offline.
+
 ## When the kit fits
 
 - A merchant with one authoritative order system can start with its own remaining quantity. [Saleor’s order model](https://github.com/saleor/saleor/blob/main/saleor/order/models.py) computes unfulfilled quantity by line.
@@ -42,7 +50,11 @@ Pass checks from **one evaluated capture** with the exact source and order ident
 
 For another store, prepare a [normalized capture](IMPORTS.md) locally and substitute its own evaluation time and identifiers. Compare draft emails from the connector against the result. Keep private records out of the demo and public bug reports.
 
-## Five tables before the doors open
+## Separate practice exercises
+
+The following single-order exercises use different fixtures from the dispatch outbox. Existing bookmarks open independently. Choose **Back to dispatch outbox** at the top to start the four-draft simulation.
+
+### Five tables before the doors open
 
 You’re Jo at North Quay Lighting. Mina’s café opens at six, and she needs a lamp for each of five tables. The shop sent one shipping notice. Can Mina rely on that notice, or should she arrange a pickup while there’s time? [Open the fictional case](https://safetymp.github.io/commerce-reliability-kit/#support).
 
@@ -60,7 +72,7 @@ Shopify documents total and remaining fulfillment quantities and recommends reco
 
 Choose **What would you fund?** to assign a next step to operations or engineering. The four-week pilot shows the first-year labor estimate under the displayed assumptions. These are planning inputs.
 
-## Replay a disputed carton
+### Replay a disputed carton
 
 [Open the replay](https://safetymp.github.io/commerce-reliability-kit/#replay). This is a separate variation on Mina’s order. Each message reports the contents of the same carton and line. The shop’s revision time records when packing changed the count. The arrival time records when the connector received a message. The URL preserves your selected variation, the arrival order and the missing-page setting.
 
@@ -78,7 +90,7 @@ Expand **Run the same capture through the CLI**. Download the JSON and run the d
 
 To test your own connector offline, send the two shipment observations to its test adapter in ascending `ingestedAt` order. Preserve the original `updatedTime` values. Compare the final count with the handoff, then repeat from a clean state with the reversed capture. For unresolved balances check that the adapter withholds exact counts. The browser never receives your connector’s data.
 
-## Trace the selected order
+### Trace the selected order
 
 The technical workspace carries the order packet, reply, loaner record and listing limit. Inspect the normalized handoff and its snapshot coverage. Switch the order replay while looking at the line balance to test when the evaluator can calculate an outstanding quantity. Compare saved connector runs on demand. Replaying a technical stage preserves the chosen customer reply and listing limit. The inventory stage shows the source and storefront quantities, the warehouse quantity semantics, and the effect of the selected listing on the café.
 

@@ -124,3 +124,31 @@ test('dispatch policy bookmarks restore the decision, consequences and worklist'
     if (descriptor) Object.defineProperty(globalThis, 'window', descriptor); else Reflect.deleteProperty(globalThis, 'window');
   }
 });
+
+test('dispatch evidence keeps all four orders on screen and earlier exercises link back to dispatch', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const visit = (hash: string) => {
+    Object.defineProperty(globalThis, 'window', { configurable:true, value:{location:{hash}} });
+    return renderToStaticMarkup(createElement(App));
+  };
+  try {
+    for (const hash of ['', '#case', '#case?policy=check', '#case?policy=check&trace=DEMO-1042']) {
+      const html = visit(hash);
+      assert.doesNotMatch(html, /href="#(support|replay|technical)/);
+      assert.match(html, /Dispatch outbox/);
+      assert.match(html, /trace=DEMO-1042/);
+    }
+    const trace = visit('#case?policy=all&trace=DEMO-1052');
+    assert.match(trace, /Evidence for Linden Books/);
+    assert.match(trace, /4 to send · 0 to hold/);
+    assert.match(trace, /DEMO-1052 · Missing shipment page/);
+    assert.match(trace, /analyze DEMO-1052-capture.json/);
+    assert.match(trace, /href="#case\?policy=all">Back to dispatch outbox/);
+    assert.doesNotMatch(visit('#case?trace=arbitrary'), /id="trace-title"/);
+    for (const hash of ['#replay', '#support', '#technical', '#workbench', '#case?packet=faulty']) {
+      assert.match(visit(hash), /href="#case">Back to dispatch outbox/);
+    }
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'window', descriptor); else Reflect.deleteProperty(globalThis, 'window');
+  }
+});
