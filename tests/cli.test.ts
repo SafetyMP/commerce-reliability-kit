@@ -23,14 +23,14 @@ test('CLI JSONL outcomes, empty stream, report files and invalid paths', () => {
     const linked = spawnSync(process.execPath, ['--experimental-strip-types', bin, 'demo', 'normal-delay'], { encoding: 'utf8' });
     assert.equal(linked.status, 0, linked.stderr); assert.equal(JSON.parse(linked.stdout).summary.exitCode, 0);
     writeFileSync(path, correctedIntegration(s.evidence).map(o => JSON.stringify(o)).join('\n') + '\n');
-    const run = cli('assert', 'scenarios/partial-shipment.json', '--observed', path, '--format', 'junit');
+    const run = cli('assert', 'examples/scenarios/partial-shipment.json', '--observed', path, '--format', 'junit');
     assert.equal(run.status, 0, run.stderr); assert.match(run.stdout, /<testsuites/);
     assert.doesNotMatch(run.stdout, /<failure /);
     writeFileSync(path, faultyIntegration(s.evidence).map(o => JSON.stringify(o)).join('\n'));
-    const faulty = cli('assert', 'scenarios/partial-shipment.json', '--observed', path, '--format', 'junit');
+    const faulty = cli('assert', 'examples/scenarios/partial-shipment.json', '--observed', path, '--format', 'junit');
     assert.equal(faulty.status, 1, faulty.stderr); assert.match(faulty.stdout, /<failure /);
     writeFileSync(path, '');
-    const missing = cli('assert', 'scenarios/partial-shipment.json', '--observed', path, '--format', 'junit');
+    const missing = cli('assert', 'examples/scenarios/partial-shipment.json', '--observed', path, '--format', 'junit');
     assert.equal(missing.status, 2); assert.match(missing.stdout, /<skipped type="INCONCLUSIVE"/);
     const expectedMissing = cli('demo', 'missing-order', '--format', 'junit');
     assert.equal(expectedMissing.status, 0, expectedMissing.stderr); assert.doesNotMatch(expectedMissing.stdout, /<failure /);
@@ -62,13 +62,13 @@ test('assert evaluates supplied capture observations and outcomes under the unch
     writeFileSync(outcomes, JSON.stringify(correctedIntegration(s.evidence)));
     for (const o of capture.observations) if (o.entityType === 'shipment') o.fields.quantity = 10;
     writeFileSync(file, JSON.stringify(capture));
-    const supplied = cli('assert', 'scenarios/partial-shipment.json', '--capture', file, '--observed', outcomes);
+    const supplied = cli('assert', 'examples/scenarios/partial-shipment.json', '--capture', file, '--observed', outcomes);
     assert.equal(supplied.status, 1, supplied.stderr); // Fixture remaining=6 cannot mask supplied remaining=0.
     assert.equal(JSON.parse(supplied.stdout).checks.find((c: { id: string }) => c.id === 'fulfillment.quantities:shop/A').details.remaining, 0);
     capture.coverage[1]!.status = 'partial'; writeFileSync(file, JSON.stringify(capture));
-    assert.equal(cli('assert', 'scenarios/partial-shipment.json', '--capture', file, '--observed', outcomes).status, 2);
+    assert.equal(cli('assert', 'examples/scenarios/partial-shipment.json', '--capture', file, '--observed', outcomes).status, 2);
     capture.policy.persistenceMs = 0; writeFileSync(file, JSON.stringify(capture));
-    assert.equal(cli('assert', 'scenarios/partial-shipment.json', '--capture', file, '--observed', outcomes).status, 3);
+    assert.equal(cli('assert', 'examples/scenarios/partial-shipment.json', '--capture', file, '--observed', outcomes).status, 3);
     assert.throws(() => evaluate(s, { observedEvidence: capture }));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

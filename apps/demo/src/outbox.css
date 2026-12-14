@@ -146,7 +146,8 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
 .trace-orders { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 24px; }
 .trace-orders a { padding: 9px 12px; border: 1px solid #c69877; border-radius: 6px; }
 .trace-orders a[aria-current] { background: #ffbe54; color: #29130c; text-decoration: none; font-weight: 600; }
-.trace-columns { display: grid; gap: 24px; grid-template-columns: 1fr 1fr; }
+.trace-columns { display: grid; gap: 20px 28px; grid-template-columns: 1fr 1fr; align-items: start; grid-template-rows: auto 1fr; }
+.trace-inputs { grid-column: 2; grid-row: 1/3; }
 .trace-columns > div { min-width: 0; }
 .trace-columns strong { color: #ffcb70; }
 .trace-columns ol { padding-left: 1.5em; }
@@ -154,6 +155,7 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
 @media (max-width: 790px) {
   .notice-trace { margin-top: 10px; }
   .trace-columns { grid-template-columns: 1fr; }
+  .trace-inputs { grid-column: auto; grid-row: auto; }
   .outbox aside { align-items: start; }
 }
 
@@ -220,3 +222,6 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
   .counter { border-top: 0; padding-top: 0; }
   .callback p:last-child { margin-bottom: 0; }
 }
+
+.trace-columns .source-trace { margin: 0; border-color: #b18a6d; color: #f6e4d1; }
+.trace-columns .source-trace a, .trace-columns .code-header { color: #ffcf80; }

@@ -13,21 +13,21 @@ Build from the repository root as described in [development](../maintainers/deve
 
 ```sh
 node dist/packages/cli/index.js demo missing-order --format html
-node dist/packages/cli/index.js validate scenarios/partial-shipment.json
+node dist/packages/cli/index.js validate examples/scenarios/partial-shipment.json
 ```
 
 **Test an integration:** your own test framework runs the integration and supplies normalized outcomes. The examples calculate outcomes; they do not edit expectations.
 
 ```sh
-node dist/examples/run-integration.js faulty scenarios/partial-shipment.json > faulty.jsonl
-node dist/examples/run-integration.js corrected scenarios/partial-shipment.json > corrected.jsonl
-node dist/packages/cli/index.js assert scenarios/partial-shipment.json --observed faulty.jsonl
+node dist/examples/run-integration.js faulty examples/scenarios/partial-shipment.json > faulty.jsonl
+node dist/examples/run-integration.js corrected examples/scenarios/partial-shipment.json > corrected.jsonl
+node dist/packages/cli/index.js assert examples/scenarios/partial-shipment.json --observed faulty.jsonl
 # exit 1: one handed-off shipment cannot close the six outstanding units
-node dist/packages/cli/index.js assert scenarios/partial-shipment.json --observed corrected.jsonl --format junit
+node dist/packages/cli/index.js assert examples/scenarios/partial-shipment.json --observed corrected.jsonl --format junit
 # exit 0: supplied completed=false agrees with sufficient evidence
 ```
 
-Outcomes accept a JSON object, JSON array, or JSONL, using [the outcome schema](../../schemas/outcome.schema.json). Missing/empty external outcomes are INCONCLUSIVE; fixture outcomes are never injected. The corrected example only handles its documented snapshot fixture, not general revisions, reversals or production adapters.
+Outcomes accept a JSON object, JSON array, or JSONL, using [the outcome schema](../../packages/schemas/outcome.schema.json). Missing/empty external outcomes are INCONCLUSIVE; fixture outcomes are never injected. The corrected example only handles its documented snapshot fixture, not general revisions, reversals or production adapters.
 
 To test inventory/order observations as well as completion outcomes, add `--capture your-evidence.json`. JSONL/CSV captures additionally require `--profile your-envelope.json`. This evaluates the scenario's diagnostic/finding expectations **and** behavioral completion assertions against the supplied evidence. Demo-only `integration-status` expectations are excluded. Missing prerequisites make positive and expected-no-finding assertions INCONCLUSIVE; a separate explicit expectation of uncertainty may pass while the raw diagnostic stays INCONCLUSIVE.
 
@@ -36,11 +36,11 @@ Capture observations/coverage/mappings replace fixture evidence entirely. Policy
 These examples compute faulty/corrected captures from the same scenario without changing its expectations:
 
 ```sh
-node dist/examples/run-capture-integration.js inventory faulty scenarios/publication-buffer.json > faulty-capture.json
-node dist/examples/run-capture-integration.js inventory corrected scenarios/publication-buffer.json > corrected-capture.json
-node dist/packages/cli/index.js assert scenarios/publication-buffer.json --capture faulty-capture.json
+node dist/examples/run-capture-integration.js inventory faulty examples/scenarios/publication-buffer.json > faulty-capture.json
+node dist/examples/run-capture-integration.js inventory corrected examples/scenarios/publication-buffer.json > corrected-capture.json
+node dist/packages/cli/index.js assert examples/scenarios/publication-buffer.json --capture faulty-capture.json
 # exit 1: published 9 instead of 10 across both snapshots
-node dist/packages/cli/index.js assert scenarios/publication-buffer.json --capture corrected-capture.json
+node dist/packages/cli/index.js assert examples/scenarios/publication-buffer.json --capture corrected-capture.json
 # exit 0: computed max(0, 12 - 2) = 10
 node dist/examples/run-capture-integration.js order faulty examples/order-delivery.scenario.json > missing-order-capture.json
 node dist/examples/run-capture-integration.js order corrected examples/order-delivery.scenario.json > delivered-order-capture.json
@@ -56,9 +56,9 @@ These functions handle only their synthetic example shapes, not production colle
 
 ```sh
 node dist/packages/cli/index.js analyze examples/capture.json --at 2026-10-28T10:12:00Z --output ./capture-report
-node dist/packages/cli/index.js analyze examples/capture.jsonl --profile profiles/inventory.json --at 2026-10-28T10:12:00Z
-node dist/packages/cli/index.js analyze examples/capture.csv --profile profiles/inventory.json --at 2026-10-28T10:12:00Z
-node dist/packages/cli/index.js validate examples/capture.csv --profile profiles/inventory.json
+node dist/packages/cli/index.js analyze examples/capture.jsonl --profile examples/profiles/inventory.json --at 2026-10-28T10:12:00Z
+node dist/packages/cli/index.js analyze examples/capture.csv --profile examples/profiles/inventory.json --at 2026-10-28T10:12:00Z
+node dist/packages/cli/index.js validate examples/capture.csv --profile examples/profiles/inventory.json
 node dist/packages/cli/index.js compare first-report/report.json first-report/report.json
 ```
 
@@ -75,7 +75,26 @@ const report = evaluate(evidence, { mode: 'analyze', evaluationTime: clock.now()
 
 Use `evaluate(scenario)` for demo mode and `evaluate(scenario, { mode: 'assert', observed: outcomes })` for integration assertions. Inputs are validated and never mutated; report evidence is copied to preserve the run against later caller edits. No wall clock supplies evaluation time.
 
-`npm run build` invokes `node node_modules/typescript/bin/tsc` explicitly, then copies schemas/scenarios. Library exports and CLI bin point to compiled JS, which works inside consumer `node_modules` where native TS stripping is unsupported. `npm pack --offline --ignore-scripts` after building prepares a local package; it does not publish. The package remains private. See [CI and clean-install examples](../maintainers/ci.md).
+`npm run build` invokes `node node_modules/typescript/bin/tsc` explicitly, then copies schemas and scenarios. Library exports and CLI bin point to compiled JS, which works inside consumer `node_modules` where native TS stripping is unsupported. `npm pack --offline --ignore-scripts` after building prepares a local package; it does not publish. The package remains private. See [CI and clean-install examples](../maintainers/ci.md).
+
+## Shipment notice API
+
+After the [source build](../../README.md#quick-start), run this example from the repository root. The library returns `decision: open` for order A. Its ten-unit fixture has four units recorded and six open.
+
+```sh
+node --input-type=module <<'JS'
+import { readFileSync } from 'node:fs';
+import { evaluate, reviewShipmentNotice } from './dist/packages/core/index.js';
+
+const example = JSON.parse(readFileSync('examples/scenarios/partial-shipment.json', 'utf8'));
+const report = evaluate(example);
+console.log(reviewShipmentNotice(report.checks, 'shop', 'A'));
+JS
+```
+
+Pass checks from **one evaluated capture** with the exact source and order identity. Verify the merchant account, clock, location scope and pagination yourself. The projection accepts a single conclusive, passing order result with a positive obligation, zero surplus and no open lines as `supported`. Partial orders are `open`. Zero obligations or surpluses require separate review as an `exception`. Missing, ambiguous or inconclusive results are `unknown`. Only `supported` backs a complete handoff claim. The other outcomes all count as unsupported, including unknowns. Delivery to a customer requires other evidence.
+
+For another store, prepare a [normalized capture](IMPORTS.md) locally and substitute its own evaluation time and identifiers. Compare draft emails from the connector against the result. Keep private records out of the demo and public bug reports.
 
 ## Status and denominators
 

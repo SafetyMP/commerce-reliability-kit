@@ -1,5 +1,5 @@
-import quarantine from "../../../scenarios/damaged-quarantine.json" with { type: "json" };
-import gross from "../../../scenarios/gross-versus-net.json" with { type: "json" };
+import quarantine from "../../../examples/scenarios/damaged-quarantine.json" with { type: "json" };
+import gross from "../../../examples/scenarios/gross-versus-net.json" with { type: "json" };
 
 export const captures = [
   { label: "Inspection hold", fixture: quarantine },

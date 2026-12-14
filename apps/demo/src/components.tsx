@@ -65,3 +65,22 @@ export function EvidencePanel({ facts, selected, onSelect, evaluationTime }: { f
     </div>
   </section>;
 }
+
+const repository = 'https://github.com/SafetyMP/commerce-reliability-kit';
+
+export function SourceLink({ path, children }: { path?: string; children: string }) {
+  return <a href={path ? repository + '/blob/main/' + path : repository} target="_blank"
+    rel="noopener noreferrer" aria-label={children + ' (opens in a new tab)'}>
+    {children} <span aria-hidden="true">↗</span>
+  </a>;
+}
+
+export function SourceTrace({ children }: { children: ReactNode }) {
+  return <section className="source-trace" aria-label="Developer trace">
+    <div className="code-header">
+      <b>Developer trace</b>
+      <SourceLink>GitHub repository</SourceLink>
+    </div>
+    {children}
+  </section>;
+}

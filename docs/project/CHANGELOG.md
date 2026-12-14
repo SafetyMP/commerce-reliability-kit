@@ -4,7 +4,9 @@
 
 - Follow Mina’s 4 pm callback through pickup. Change the listing and inspection record, then test whether a faster review still leaves someone with an unsupported promise.
 - Answer a customer call, compare three dispatch policies on four synthetic captures and adjust the cost of a pilot. Technical evidence and shift assignments stay in the browser.
-- Use [reviewShipmentNotice](../guides/demo-guide.md#check-a-real-integration-offline) to check a complete handoff claim against a single evaluated capture.
+- Use [reviewShipmentNotice](../guides/cli-guide.md#shipment-notice-api) to check a complete handoff claim against a single evaluated capture.
+- Technical evidence now links the selected result to the code and tests that produced it.
+- Update local paths for scenarios and profiles under `examples/`, schemas under `packages/schemas/` and acceptance checks under `tests/acceptance/`. The CLI and library entry points are unchanged.
 - Find guides and reference material in the [documentation index](../README.md). Updated fixture provenance changes scenario input hashes. See [compatibility](../reference/COMPATIBILITY.md#shipment-notices).
 
 ## Security maintenance — unreleased, 2026-10-29

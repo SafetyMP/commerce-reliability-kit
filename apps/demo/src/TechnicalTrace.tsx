@@ -1,5 +1,6 @@
 import baseline from "../examples/partial-shipment-faulty.json" with { type: "json" };
 import reconciled from "../examples/partial-shipment-corrected.json" with { type: "json" };
+import { SourceLink, SourceTrace } from "./components.tsx";
 import { evaluateScenario } from "./evaluator.ts";
 import type { Variant } from "./types.ts";
 import { supportDecision, type SupportAction } from "./CommerceCase.tsx";
@@ -8,8 +9,6 @@ import { stockCapture, latest, replay, type StockPacket, type Offer } from "./St
 export const trials = { original: baseline, reconciled };
 export type Trial = keyof typeof trials;
 export type Stage = "capture" | "balance" | "handoff" | "stock";
-const source =
-  "https://github.com/SafetyMP/commerce-reliability-kit/blob/main/";
 const stages: Record<Stage, string> = {
   capture: "Capture",
   balance: "Line balance",
@@ -165,6 +164,22 @@ export function TechnicalTrace({
           </>}
         </div>
       </section>
+      <SourceTrace>
+        {stage === "stock" ? <>
+          <p><SourceLink path="apps/demo/src/StockProbe.tsx">StockProbe.tsx · replay</SourceLink> reserves three pickups before online orders. This allocation is a simulation. The
+            {" "}<SourceLink path="packages/core/rules.ts">rules.ts · inventory</SourceLink> check evaluates published quantities against mapped stock.</p>
+          <div className="trace-tests">
+            <SourceLink path="apps/demo/tests/markup.test.ts">markup.test.ts · allocation</SourceLink>
+            <SourceLink path="tests/inventory.test.ts">inventory.test.ts · core rules</SourceLink>
+          </div>
+        </> : <>
+          <code aria-live="polite">{current.id} · {current.status} · outstanding = {selected.metrics.outstanding ?? "unknown"}</code>
+          <p><SourceLink path="apps/demo/src/evaluator.ts">evaluator.ts · evaluateScenario</SourceLink> compares a simulated connector with the expected status of a fixed shipment.
+            {" "}<SourceLink path="packages/core/line-balance.ts">line-balance.ts · lineBalance</SourceLink> computes outstanding units when coverage is complete.</p>
+          <p><SourceLink path="apps/demo/tests/core-parity.test.ts">core-parity.test.ts</SourceLink> checks these fixture quantities against
+            {" "}<SourceLink path="packages/core/index.ts">index.ts · evaluate</SourceLink>. The browser never calls a live connector.</p>
+        </>}
+      </SourceTrace>
       <details className="trial-archive">
         <summary>Compare a saved connector run</summary>
         <p>Engineering can replay the same shipment after a connector change. The saved runs hold the order records and evaluation time fixed.</p>
@@ -223,11 +238,9 @@ export function TechnicalTrace({
           <p>Evidence IDs · {recorded.evidence.join(", ")}.</p>
           <p>Switch between the two connector runs to compare the same order and evaluation time. Then change shipment coverage above and check whether the evidence still matches.</p>
           <p>
-            <a href={source + "apps/demo/src/evaluator.ts"}>
-              Browser evaluator
-            </a>{" "}
-            ·{" "}
-            <a href={source + "packages/report/index.ts"}>Report generation</a>
+            <SourceLink path="apps/demo/src/evaluator.ts">Browser evaluator</SourceLink>
+            {" · "}
+            <SourceLink path="packages/report/index.ts">Report generation</SourceLink>
           </p>
         </details>
       </details>

@@ -18,8 +18,6 @@
   },
   "files": [
     "dist/packages",
-    "dist/scenarios",
-    "dist/schemas",
     "dist/examples",
     "README.md",
     "LICENSE",

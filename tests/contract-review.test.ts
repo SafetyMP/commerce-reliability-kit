@@ -117,7 +117,7 @@ test('contract review: JSON/JUnit external inventory exits distinguish faulty, c
     for (const [e, code] of [[bad, 1], [good, 0], [missing, 2], [invalid, 3]] as const) {
       writeFileSync(capture, JSON.stringify(e));
       for (const format of ['json', 'junit']) {
-        const run = spawnSync(process.execPath, ['--experimental-strip-types', 'packages/cli/index.ts', 'assert', 'scenarios/publication-buffer.json', '--capture', capture, '--format', format], { encoding: 'utf8', timeout: 15000 });
+        const run = spawnSync(process.execPath, ['--experimental-strip-types', 'packages/cli/index.ts', 'assert', 'examples/scenarios/publication-buffer.json', '--capture', capture, '--format', format], { encoding: 'utf8', timeout: 15000 });
         assert.equal(run.status, code, run.stderr);
         if (code === 3) { assert.equal(run.stdout, ''); continue; }
         if (format === 'json') assert.equal(JSON.parse(run.stdout).summary.exitCode, code);

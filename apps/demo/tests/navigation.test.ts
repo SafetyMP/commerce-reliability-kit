@@ -192,3 +192,39 @@ for (const [reply, known, unknown] of [
     if (descriptor) Object.defineProperty(globalThis, 'window', descriptor); else Reflect.deleteProperty(globalThis, 'window');
   }
 });
+
+test('developer traces expose the selected check, project implementation and matching regression tests', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const visit = (hash: string) => {
+    Object.defineProperty(globalThis, 'window', { configurable:true, value:{location:{hash}} });
+    return renderToStaticMarkup(createElement(App));
+  };
+  const repository = 'https://github.com/SafetyMP/commerce-reliability-kit';
+  try {
+    for (const hash of ['', '#case?reply=confirm&policy=check', '#case?reply=confirm&policy=check&reach=now&listing=3', '#support']) {
+      const html = visit(hash);
+      assert.doesNotMatch(html, /Developer trace|evaluateDraft/, hash);
+      assert(!html.includes(repository + '/blob/main/'), hash);
+    }
+    for (const [hash, expected, paths] of [
+      ['#case?trace=DEMO-1042', 'PASS · partial_fulfillment', ['apps/demo/src/outbox.ts', 'packages/core/context.ts', 'packages/core/notice.ts', 'packages/core/rules.ts', 'apps/demo/tests/outbox.test.ts', 'tests/fulfillment.test.ts']],
+      ['#case?trace=DEMO-1042&page=missing', 'INCONCLUSIVE · incomplete_coverage', ['packages/core/notice.ts']],
+      ['#case?trace=DEMO-1050', 'decision = supported · remaining = 0', ['packages/core/rules.ts']],
+      ['#case?trace=DEMO-1051', 'decision = open · remaining = 5', ['apps/demo/tests/outbox.test.ts']],
+      ['#case?trace=DEMO-1052', 'decision = unknown · remaining = unknown', ['packages/core/context.ts']],
+      ['#technical?stage=balance', 'fulfillment.state · FAIL', ['apps/demo/src/evaluator.ts', 'packages/core/line-balance.ts', 'apps/demo/tests/core-parity.test.ts', 'packages/core/index.ts']],
+      ['#technical?stage=stock', 'allocation is a simulation', ['apps/demo/src/StockProbe.tsx', 'apps/demo/tests/markup.test.ts', 'tests/inventory.test.ts']],
+      ['#replay?revision=conflict', 'INCONCLUSIVE · contradictory_revision', ['apps/demo/src/carton.ts', 'packages/core/rules.ts', 'apps/demo/tests/carton.test.ts']],
+    ] as const) {
+      const trace = visit(hash).split('aria-label="Developer trace">')[1]?.split('</section>')[0];
+      assert(trace && trace.includes(expected), hash);
+      assert(trace.includes('href="' + repository + '" target="_blank" rel="noopener noreferrer"'));
+      for (const path of paths) {
+        assert(trace.includes('href="' + repository + '/blob/main/' + path + '" target="_blank" rel="noopener noreferrer"'), path);
+        assert(readFileSync(new URL('../../../' + path, import.meta.url), 'utf8').length > 0);
+      }
+    }
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'window', descriptor); else Reflect.deleteProperty(globalThis, 'window');
+  }
+});

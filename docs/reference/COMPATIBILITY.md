@@ -18,4 +18,4 @@ Rule 1.1.1 retains mapped order, orphan shipment and declared deadline subjects 
 
 ## Shipment notices
 
-The optional [notice review](../guides/demo-guide.md#check-a-real-integration-offline) reads existing evaluated checks. It adds a library export without changing the rules, report schema or fixture expectations. Scenario provenance now points to public source notes and expectations. This changes scenario input hashes. Retain the original reports when comparing across the documentation move.
+The optional [notice review](../guides/cli-guide.md#shipment-notice-api) reads existing evaluated checks. It adds a library export without changing the rules, report schema or fixture expectations. Scenario provenance now points to public source notes and expectations. This changes scenario input hashes. Retain the original reports when comparing across the documentation move.

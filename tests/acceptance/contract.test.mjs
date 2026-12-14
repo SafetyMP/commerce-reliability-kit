@@ -32,20 +32,20 @@ test('invalid CLI fails with runner exit 3 without dumping raw data', () => {
   assert.equal(cli('demo', '../not-a-scenario').status, 3);
 });
 test('public versioned corpus has at least twenty JSON scenarios', () => {
-  const scenarios = readdirSync('scenarios').filter(n => n.endsWith('.json'));
+  const scenarios = readdirSync('examples/scenarios').filter(n => n.endsWith('.json'));
   assert.ok(scenarios.length >= 20);
   for (const file of scenarios) {
-    const scenario = JSON.parse(readFileSync(`scenarios/${file}`, 'utf8'));
+    const scenario = JSON.parse(readFileSync(`examples/scenarios/${file}`, 'utf8'));
     assert.ok(scenario.id && scenario.version && scenario.purpose);
     assert.ok(scenario.provenance);
     assert.ok(scenario.assertions.length);
   }
 });
 test('library and portable contracts exist', async () => {
-  const api = await import('../packages/core/index.ts');
+  const api = await import('../../packages/core/index.ts');
   assert.equal(typeof api.evaluate, 'function');
   assert.equal(typeof api.VirtualClock, 'function');
-  const schemas = readdirSync('schemas').filter(n => n.endsWith('.json'));
+  const schemas = readdirSync('packages/schemas').filter(n => n.endsWith('.json'));
   assert.ok(schemas.length >= 2);
-  for (const file of schemas) assert.ok(JSON.parse(readFileSync(`schemas/${file}`,'utf8')).$schema);
+  for (const file of schemas) assert.ok(JSON.parse(readFileSync(`packages/schemas/${file}`,'utf8')).$schema);
 });

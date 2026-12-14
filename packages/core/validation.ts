@@ -11,7 +11,7 @@ import { instant } from './clock.ts';
 const ajv = new Ajv({ allErrors: false, strict: true, allowUnionTypes: true });
 addFormats.default(ajv);
 for (const name of ['evidence', 'scenario', 'report', 'outcome']) {
-  ajv.addSchema(JSON.parse(readFileSync(new URL(`../../schemas/${name}.schema.json`, import.meta.url), 'utf8')));
+  ajv.addSchema(JSON.parse(readFileSync(new URL(`../schemas/${name}.schema.json`, import.meta.url), 'utf8')));
 }
 export function hash(value: unknown): string { return createHash('sha256').update(canonical(value)).digest('hex'); }
 function guard(value: unknown, depth = 0): void {

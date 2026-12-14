@@ -60,7 +60,7 @@ test('inventory rejects local-only files and symlinked publication inputs', t =>
   const dir = fixture(t);
   mkdirSync(join(dir, 'scripts'));
   const manifest = join(dir, 'scripts/publication-files.json');
-  writeFileSync(manifest, JSON.stringify(['acceptance/node-check.py']));
+  writeFileSync(manifest, JSON.stringify(['tests/acceptance/node-check.py']));
   assert.throws(() => inventory(dir), /Local-only/);
   symlinkSync('index.html', join(dir, 'README.md'));
   writeFileSync(manifest, JSON.stringify(['README.md']));

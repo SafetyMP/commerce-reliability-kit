@@ -4,6 +4,8 @@
 
 Choose a reply. Closing the case leaves two lamps without an owner. A callback gives Jo the follow-up. Interrupting packing lets the team check the handoff while the next order waits. Select **Shipment page missing** and check which quantities Jo can still confirm. Restore the page before continuing.
 
+![Mina’s packing slip and three responses to the corrected count](../assets/dispatch.jpg)
+
 ## Review all four notices
 
 The shop drafts an “all shipped” email on the first carton scan. Compare each policy on the same orders.
@@ -40,6 +42,10 @@ In Mina’s record, select **Reverse arrival order**. The last message now says 
 
 Use **Back to the dispatch outbox** to return to the call with the current evidence, reply, selected policy, pickup plan and worksheet intact. Changing the reply starts a fresh callback. Changing the timing, listing, stock evidence or notice policy clears the funding decision so it can be reconsidered. A full reload resets the worksheet and funding choice.
 
+The **Developer trace** follows the selected capture into the core fulfillment and notice checks. Compare the status, reason and remaining quantity with the linked implementation and regression tests. The simulation chooses which draft to send. No actual email leaves the browser.
+
+[SafetyMP · The price of an early promise](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/commerce.md) traces the decision from a disputed shipment to a shop-wide experiment.
+
 ## When the kit fits
 
 - A merchant with one authoritative order system can start with its own remaining quantity. [Saleor’s order model](https://github.com/saleor/saleor/blob/main/saleor/order/models.py) computes unfulfilled quantity by line.
@@ -48,22 +54,7 @@ Use **Back to the dispatch outbox** to return to the call with the current evide
 
 ## Check a real integration offline
 
-The browser walkthrough is complete on its own. For an integration test, use the [build instructions](../../README.md#quick-start) and run this example from the repository root with Node.js. The separate ten-unit fixture has four units recorded and six open.
-
-```sh
-node --input-type=module <<'JS'
-import { readFileSync } from 'node:fs';
-import { evaluate, reviewShipmentNotice } from './dist/packages/core/index.js';
-
-const example = JSON.parse(readFileSync('scenarios/partial-shipment.json', 'utf8'));
-const report = evaluate(example);
-console.log(reviewShipmentNotice(report.checks, 'shop', 'A'));
-JS
-```
-
-Pass checks from **one evaluated capture** with the exact source and order identity. Verify the merchant account, clock, location scope and pagination yourself. The projection accepts a single conclusive, passing order result with a positive obligation, zero surplus and no open lines as `supported`. Partial orders are `open`. Zero obligations or surpluses require separate review as an `exception`. Missing, ambiguous or inconclusive results are `unknown`. Only `supported` backs a complete handoff claim. The other outcomes all count as unsupported, including unknowns. Delivery to a customer requires other evidence.
-
-For another store, prepare a [normalized capture](IMPORTS.md) locally and substitute its own evaluation time and identifiers. Compare draft emails from the connector against the result. Keep private records out of the demo and public bug reports.
+The browser uses fictional records. For a real connector, follow the [shipment notice API example](cli-guide.md#shipment-notice-api) and [test your connector’s output](cli-guide.md#three-workflows) locally.
 
 ## Separate practice exercises
 

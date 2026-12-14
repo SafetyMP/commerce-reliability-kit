@@ -9,8 +9,8 @@ import { fixture } from './helpers.ts';
 
 const ajv = new Ajv({ strict: true, allowUnionTypes: true });
 addFormats.default(ajv);
-const portableEvidence = ajv.compile(JSON.parse(readFileSync('schemas/evidence.schema.json', 'utf8')));
-const portableOutcome = ajv.compile(JSON.parse(readFileSync('schemas/outcome.schema.json', 'utf8')));
+const portableEvidence = ajv.compile(JSON.parse(readFileSync('packages/schemas/evidence.schema.json', 'utf8')));
+const portableOutcome = ajv.compile(JSON.parse(readFileSync('packages/schemas/outcome.schema.json', 'utf8')));
 
 test('portable schema and runtime reject slash delimiters in normalized identity components', () => {
   const mutations: ((e: Evidence) => void)[] = [
