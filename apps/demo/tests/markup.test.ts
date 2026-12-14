@@ -26,8 +26,9 @@ hook.deregister();
 
 test('the first visit asks for a real service decision before revealing the outbox', () => {
   const html = renderToStaticMarkup(createElement(App));
-  for (const word of ['Five tables.', 'You’re Jo', 'Mina’s packing slip', 'Shipment page missing', '3 recorded · 2 still open',
+  for (const word of ['Five tables.', 'You’re Jo', 'Check Mina’s packing slip', 'Mina’s packing slip', 'Shipment page missing', '3 recorded · 2 still open',
     'Close as complete', 'Schedule a callback', 'Ask the packing team', 'Technical evidence', 'No messages are sent']) assert(html.includes(word), word);
+  assert.match(html, /id="call-title" tabindex="-1"/);
   assert.doesNotMatch(html, /Dispatch outbox|to send ·|to hold|Download|Read Jo’s order file/);
 });
 

@@ -159,6 +159,11 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
 
 /* The call, shift and investment use the same decision and evidence. */
 .outbox { row-gap: 52px; }
+.shop .jump-slip { display: none; }
+@media (max-width: 790px) {
+  .shop .jump-slip { display: inline-block; margin-top: 14px; background: #ffbe54; border-color: #ffbe54; color: #29130c; padding-inline: 16px; }
+  .shop .jump-slip:hover { background: #ffdda4; }
+}
 .customer-call blockquote { margin: 20px 0; padding-left: 20px; border-left: 3px solid #ffbe54; font: 1.46rem/1.35 Georgia, serif; }
 .customer-call cite { display: block; margin-top: 8px; font: 600 .93rem/1.55 system-ui, sans-serif; color: #ffcf80; }
 .call-stakes { color: #f5dbbe; }

@@ -139,6 +139,7 @@ export function Outbox({ policy, setPolicy, trace, call, setCall, ...pilot }: Pr
       <p className="edition">North Quay Lighting · Service desk</p>
       <h1 id="outbox-title">Five tables.<br/>One shipping notice.</h1>
       <p className="premise">You’re Jo at the lighting shop. Mina opens her café at six. She needs one lamp for each table and still has time to arrange pickup.</p>
+      <button className="jump-slip" type="button" onClick={() => goTo('call-title')}>Check Mina’s packing slip ↓</button>
       <ShopWindow/>
       <blockquote>“Your email says a carton shipped. Can I count on all five tonight?”<cite>Mina · Café owner</cite></blockquote>
       <p className="call-stakes">Interrupt packing and the next order waits. Close too soon and Mina could lose her chance to collect the rest.</p>
@@ -146,7 +147,7 @@ export function Outbox({ policy, setPolicy, trace, call, setCall, ...pilot }: Pr
     <section className="manifest" aria-labelledby="call-title">
       <div className="paper ticket-call">
         <div className="folio"><span>Order 1042 · 10:15 UTC</span><span className="barcode" aria-hidden="true"/></div>
-        <h2 id="call-title">Mina’s packing slip</h2>
+        <h2 id="call-title" tabIndex={-1}>Mina’s packing slip</h2>
         <div className="slip-line"><strong>Five table lamps</strong><Lamps count={5} shipped={cafe.balance?.shipped}/></div>
         <p>10:06 · Packing records five lamps.<br/>10:08 · Packing corrects the count to three.</p>
         <label className="page-switch"><input type="checkbox" checked={call.missing} onChange={e => change({missing:e.currentTarget.checked})}/> Shipment page missing</label>
