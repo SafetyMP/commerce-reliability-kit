@@ -77,6 +77,25 @@ Use `evaluate(scenario)` for demo mode and `evaluate(scenario, { mode: 'assert',
 
 `npm run build` invokes `node node_modules/typescript/bin/tsc` explicitly, then copies schemas/scenarios. Library exports and CLI bin point to compiled JS, which works inside consumer `node_modules` where native TS stripping is unsupported. `npm pack --offline --ignore-scripts` after building prepares a local package; it does not publish. The package remains private. See [CI and clean-install examples](../maintainers/ci.md).
 
+## Shipment notice API
+
+After the [source build](../../README.md#quick-start), run this example from the repository root. The library returns `decision: open` for order A. Its ten-unit fixture has four units recorded and six open.
+
+```sh
+node --input-type=module <<'JS'
+import { readFileSync } from 'node:fs';
+import { evaluate, reviewShipmentNotice } from './dist/packages/core/index.js';
+
+const example = JSON.parse(readFileSync('scenarios/partial-shipment.json', 'utf8'));
+const report = evaluate(example);
+console.log(reviewShipmentNotice(report.checks, 'shop', 'A'));
+JS
+```
+
+Pass checks from **one evaluated capture** with the exact source and order identity. Verify the merchant account, clock, location scope and pagination yourself. The projection accepts a single conclusive, passing order result with a positive obligation, zero surplus and no open lines as `supported`. Partial orders are `open`. Zero obligations or surpluses require separate review as an `exception`. Missing, ambiguous or inconclusive results are `unknown`. Only `supported` backs a complete handoff claim. The other outcomes all count as unsupported, including unknowns. Delivery to a customer requires other evidence.
+
+For another store, prepare a [normalized capture](IMPORTS.md) locally and substitute its own evaluation time and identifiers. Compare draft emails from the connector against the result. Keep private records out of the demo and public bug reports.
+
 ## Status and denominators
 
 Reports retain separate `checks`, `assertions`, and `integrationAssertions` layers, all counts, and complete/declared/total coverage. Complete counts are supplied declarations, not counts of usable atomic evidence; inspect diagnostic prerequisites and intervals. JUnit testcases are only the selected workflow's assertions; raw diagnostic statuses and denominators remain in properties/system-out. INCONCLUSIVE and NOT APPLICABLE testcases are skipped, never promoted to passes. Analyze has zero oracle testcases.

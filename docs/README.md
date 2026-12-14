@@ -1,27 +1,26 @@
 # Commerce Reliability Kit documentation
 
-[Open the dispatch simulation](https://safetymp.github.io/commerce-reliability-kit/) · [Install from source](../README.md#quick-start)
+[Install and run the CLI](../README.md#quick-start) · [Run the tests](../README.md#run-the-tests) · [Trace the code](../README.md#follow-a-record-through-the-code)
 
-## Decide what the shop can promise
+## Integration guides
 
-1. [Answer Mina’s call and compare three approaches to shipping emails](guides/demo-guide.md). See which customer updates would go out too soon and which could go out now.
-2. [Trace an email to its packing record](guides/demo-guide.md#inspect-order-evidence) and change the evidence in the browser.
-3. [Compare alternatives](guides/demo-guide.md#when-the-kit-fits) and [check the limits](reference/limitations.md) before piloting a rule.
-
-## Test an integration
-
-| Goal | Guide | Working example |
+| Task | Guide | Working example |
 | --- | --- | --- |
-| Review a draft against a report | [Shipment notice API](guides/demo-guide.md#check-a-real-integration-offline) | [Outbox tests](../apps/demo/tests/outbox.test.ts) |
-| Compare a connector’s behavior | [CLI and library](guides/cli-guide.md) | [Faulty and corrected runs](../examples/run-integration.ts) |
+| Test a connector against a known scenario | [CLI and library](guides/cli-guide.md) | [Faulty and corrected runs](../examples/run-integration.ts) |
 | Evaluate collected records | [Import formats and coverage](guides/IMPORTS.md) | [Capture integration](../examples/run-capture-integration.ts) |
+| Check a draft notice against an evaluated order | [Shipment notice API](guides/cli-guide.md#shipment-notice-api) | [Outbox tests](../apps/demo/tests/outbox.test.ts) |
 | Turn an incident into a regression | [Scenario authoring](guides/SCENARIO-AUTHORING.md) | [Partial shipment](../scenarios/partial-shipment.json) |
 
-## Understand a result
+## Technical reference
 
-[Architecture and Lean checks](reference/architecture.md) · [Compatibility](reference/COMPATIBILITY.md) · [Scenario expectations](reference/EXPANDED-ORACLES.md) · [Sources](reference/SOURCES.md)
+- [Architecture and Lean checks](reference/architecture.md) · [Evidence limits](reference/limitations.md) · [Compatibility](reference/COMPATIBILITY.md)
+- [Scenario expectations](reference/EXPANDED-ORACLES.md) · [Sources](reference/SOURCES.md) · [Report status and exit codes](guides/cli-guide.md#status-and-denominators)
 
-## Maintain the project
+## Business simulation
+
+[Follow Mina’s order](guides/demo-guide.md) from a packing correction through pickup. [Inspect the rule behind a notice](guides/demo-guide.md#inspect-order-evidence), [compare alternatives](guides/demo-guide.md#when-the-kit-fits) or [run the browser app locally](../apps/demo/README.md).
+
+## Project maintenance
 
 - [Development](maintainers/development.md) · [Integration checks](maintainers/ci.md) · [Pages and rollback](maintainers/deployment.md)
 - [Roadmap](project/roadmap.md) · [Changes](project/CHANGELOG.md) · [Governance](project/GOVERNANCE.md) · [Commercial boundary](project/commercial-boundary.md)
