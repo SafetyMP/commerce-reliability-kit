@@ -4,9 +4,16 @@ function ShopWindow() {
   return <svg className="window" viewBox="0 0 460 145" aria-hidden="true" fill="none">
     <defs>
       <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1">
-        <stop stopColor="#ffdb7f" stopOpacity=".52" /><stop offset="1" stopColor="#ffdb7f" stopOpacity=".04" />
+        <stop stopColor="#ffdb7f" stopOpacity=".76" /><stop offset="1" stopColor="#ffdb7f" stopOpacity=".14" />
       </linearGradient>
+      <radialGradient id="amber-glow">
+        <stop stopColor="#ffde8d" stopOpacity=".72"/>
+        <stop offset=".4" stopColor="#fca02a" stopOpacity=".24"/>
+        <stop offset="1" stopColor="#fa8427" stopOpacity="0"/>
+      </radialGradient>
       <g id="table-light">
+        <ellipse cy="63" rx="87" ry="74" fill="url(#amber-glow)" />
+        <ellipse cy="124" rx="73" ry="10" fill="url(#amber-glow)" />
         <path d="M-36 49h72l27 76H-63Z" fill="url(#pool)" />
         <path d="M-22 121h44m-16-4H-6m6-3V40" stroke="#f7d48e" strokeWidth="5" strokeLinecap="round"/>
         <circle cy="47" r="10" fill="#fff5c7"/>
@@ -14,10 +21,10 @@ function ShopWindow() {
         <path d="M-26 41Q-24 27-12 24" stroke="#fff0c3" strokeWidth="3" strokeLinecap="round" />
       </g>
     </defs>
-    <g stroke="#679697" opacity=".48">
+    <g stroke="#b88560" opacity=".48">
       <path d="M0 98h460M0 124h460M0 135h460M98 0v98m246 0V0M50 12 25 37m47-28L22 59m380-37-33 33m65-40-42 42"/>
     </g>
-    <use href="#table-light" x="63" y="31" style={{transform:'scale(.76)',transformOrigin:'63px 31px',color:'#376a72'}} />
+    <use href="#table-light" x="63" y="31" style={{transform:'scale(.76)',transformOrigin:'63px 31px',color:'#914536'}} />
     <use href="#table-light" x="151" y="0" color="#eb7148" />
     <use href="#table-light" x="244" y="21" style={{transform:'scale(.84)',transformOrigin:'244px 21px',color:'#efa34d'}} />
     <g stroke="#fce0a3" strokeWidth="2" strokeLinejoin="round">

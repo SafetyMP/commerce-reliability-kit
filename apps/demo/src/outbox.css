@@ -1,17 +1,17 @@
 /* Customer notices are staged against one batch of independent order records. */
 body:has(.shop-page) {
-  background: #113d42;
+  background: #271816;
   color: #fff8e5;
 }
 nav a.brand { font-size: 1rem; text-decoration: none; }
 nav.shop-nav {
-  background: #0d3237;
+  background: #1c100e;
   color: #fff8e5;
-  border-bottom: 1px solid #41686c;
+  border-bottom: 1px solid #694632;
 }
 body:has(.shop-page) :is(nav > div, main, footer) { max-width: 1220px; }
-body:has(.shop-page) footer { border-color: #487074; color: #d2e5e6; }
-body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-color: #ffcb70; }
+body:has(.shop-page) footer { border-color: #74513c; color: #eddbc5; }
+body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-color: #ffbe54; }
 .outbox {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -25,7 +25,7 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
   letter-spacing: .08em;
   text-transform: uppercase;
 }
-.shop .edition { color: #ffcb70; margin: 0 0 17px; }
+.shop .edition { color: #ffbe54; margin: 0 0 17px; }
 .shop h1 {
   font: 400 clamp(2.9rem, 5.05vw, 4rem)/1.03 Georgia, serif;
   letter-spacing: -.043em;
@@ -33,7 +33,7 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
   margin-bottom: 20px;
 }
 .shop .premise, .shop .outcome p { margin: 0; }
-.shop .premise { font-size: clamp(1rem, 1.38vw, 1.14rem); color: #f0f4e9; }
+.shop .premise { font-size: clamp(1rem, 1.38vw, 1.14rem); color: #fbe6cf; }
 .shop .window { display: block; width: 100%; max-height: 146px; margin: 12px 0; }
 .shop fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
 .shop legend { font-size: 1.13rem; padding: 0; margin-bottom: 12px; font-weight: 650; }
@@ -45,26 +45,27 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
   min-height: 48px;
   background: transparent;
   color: #fff8e5;
-  border: 1px solid #93b8b8;
+  border: 1px solid #c69877;
 }
-.shop button:hover { background: #28565c; }
-.shop button:first-child { background: #ffcb70; border-color: #ffcb70; color: #0b3439; }
+.shop button:hover { background: #5e3825; }
+.shop button:first-child { background: #ffbe54; border-color: #ffbe54; color: #29130c; }
 .shop button:first-child:hover { background: #ffdda4; }
 .shop button[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 2px #113d42;
+  box-shadow: inset 0 0 0 2px #271816;
   background: #fff4dc;
   border-color: #fff4dc;
-  color: #113d42;
+  color: #271816;
 }
 .shop button[aria-pressed="true"]::before { content: '✓ '; }
-.shop .outcome { margin-top: 18px; color: #cee6e7; }
-.shop .outcome h2 { color: #ffcb70; margin-bottom: 6px; font-size: 1.36rem; }
+.shop .outcome { margin-top: 18px; color: #f5dbbe; }
+.shop .outcome h2 { color: #ffbe54; margin-bottom: 6px; font-size: 1.36rem; }
 .shop .outcome a { display: inline-block; margin-top: 12px; color: #fff8e5; font-weight: 600; }
+.manifest :focus-visible { outline-color: #8d440c; }
 .manifest .paper {
-  background: #fffaf0;
-  color: #183b3e;
+  background: #fff9eb;
+  color: #3e241b;
   padding: clamp(22px, 3.4vw, 40px);
-  box-shadow: 0 12px 30px #051d2144;
+  box-shadow: 0 12px 30px #12060388;
   position: relative;
   border-radius: 5px 5px 0 0;
 }
@@ -72,19 +73,19 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
   content: '';
   position: absolute;
   left: 0; right: 0; bottom: -7px; height: 8px;
-  background: linear-gradient(-45deg, transparent 5px, #fffaf0 0) 0 0/8px 8px,
-              linear-gradient(45deg, transparent 5px, #fffaf0 0) 0 0/8px 8px;
+  background: linear-gradient(-45deg, transparent 5px, #fff9eb 0) 0 0/8px 8px,
+              linear-gradient(45deg, transparent 5px, #fff9eb 0) 0 0/8px 8px;
 }
 .manifest .folio { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
-.manifest .barcode { display: block; width: 88px; height: 26px; background: repeating-linear-gradient(90deg, #183b3e 0 1px, transparent 1px 4px, #183b3e 4px 8px, transparent 8px 10px, #183b3e 10px 12px, transparent 12px 14px); }
+.manifest .barcode { display: block; width: 88px; height: 26px; background: repeating-linear-gradient(90deg, #3e241b 0 1px, transparent 1px 4px, #3e241b 4px 8px, transparent 8px 10px, #3e241b 10px 12px, transparent 12px 14px); }
 .manifest h2 { font: 400 clamp(2rem, 3.25vw, 2.68rem)/1.1 Georgia,serif; letter-spacing: -.035em; margin: 17px 0; }
 .manifest .envelope { display: flex; align-items: center; gap: 15px; background: #f5eacf; padding: 15px; margin: 0 0 20px; border-radius: 4px; font-weight: 600; }
 .manifest .envelope svg { flex-shrink: 0; }
-.manifest .guide, .manifest .fine, .manifest small { color: #465c5c; font-size: .85rem; font-weight: 400; }
+.manifest .guide, .manifest .fine, .manifest small { color: #6a5245; font-size: .85rem; font-weight: 400; }
 .manifest .guide { margin: 0 0 6px; }
 .manifest .fine { margin: 18px 0 0; }
-.manifest details { border-top: 1px dashed #b9b5a8; }
-.manifest details:last-of-type { border-bottom: 1px dashed #b9b5a8; }
+.manifest details { border-top: 1px dashed #bda994; }
+.manifest details:last-of-type { border-bottom: 1px dashed #bda994; }
 .manifest summary {
   display: grid;
   list-style: none;
@@ -100,11 +101,11 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
 .manifest .recipient, .manifest .count { display: grid; gap: 1px; }
 .manifest .lamps { display: flex; gap: 1px; }
 .manifest .stamp { justify-self: end; border: 1px solid currentColor; border-radius: 3px; padding: 4px 6px; text-align: center; min-width: 60px; }
-.manifest .ok { background: #146453; color: white; }
+.manifest .ok { background: #74430e; color: white; }
 .manifest .flag { background: #97341e; color: white; }
 .manifest .diagnosis { grid-column: 1/-1; font-size: .88rem; }
 .manifest .caution { color: #972b17; }
-.manifest .record { padding: 14px; background: #ecefe6; border-radius: 5px; margin-bottom: 14px; }
+.manifest .record { padding: 14px; background: #f5ebdb; border-radius: 5px; margin-bottom: 14px; }
 .manifest .record p { margin: 0 0 10px; }
 .outbox aside { grid-column: 1/-1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 38px; }
 @media (max-width: 1010px) {
