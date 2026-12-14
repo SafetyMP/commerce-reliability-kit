@@ -5,7 +5,7 @@
 ## Decide what the shop can promise
 
 1. [Compare three approaches to shipping emails](guides/demo-guide.md). See which customer updates would go out too soon and which could go out now.
-2. [Replay a disputed carton](guides/demo-guide.md#replay-a-disputed-carton) or [walk through a support call](guides/demo-guide.md#five-tables-before-the-doors-open).
+2. [Trace an email to its packing record](guides/demo-guide.md#inspect-order-evidence) and reproduce the check offline.
 3. [Compare alternatives](guides/demo-guide.md#when-the-kit-fits) and [check the limits](reference/limitations.md) before piloting a rule.
 
 ## Test an integration

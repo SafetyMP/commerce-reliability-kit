@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { evaluate, reviewShipmentNotice } from '../../../packages/core/index.ts';
 import { result } from '../../../packages/core/context.ts';
 import { evaluationTime } from '../src/carton.ts';
-import { drafts, readPolicy, simulate, worklist } from '../src/outbox.ts';
+import { drafts, readPolicy, replayCafe, simulate, worklist } from '../src/outbox.ts';
 
 test('each exported capture yields the same decision through the full validator and evaluator', () => {
   const expected = [
@@ -40,4 +40,17 @@ test('missing, duplicate, inconsistent, canceled and surplus findings never supp
     [{ ...complete, status: 'INCONCLUSIVE' as const }]]) assert.equal(review(rows), 'unknown');
   assert.equal(review([{ ...complete, details: { ...complete.details, obligation: 0, shipped: 0 } }]), 'exception');
   assert.equal(review([{ ...complete, status: 'FAIL', details: { ...complete.details, shipped: 2, overShipped: 1 } }]), 'exception');
+});
+
+test('the café correction changes the shortcut but never the evidence-backed notice decision', () => {
+  for (const reverse of [false, true]) {
+    const { capture, events, balance, lastCount, decision } = replayCafe(reverse);
+    assert.deepEqual(events.map(event => event.fields.quantity), reverse ? [5, 3] : [3, 5]);
+    assert.equal(lastCount, reverse ? 3 : 5);
+    assert.equal(decision, 'open');
+    assert.equal(balance?.remaining, 2);
+    const report = evaluate(capture, { evaluationTime });
+    assert.deepEqual(reviewShipmentNotice(report.checks, 'shop', 'DEMO-1042'), { decision, balance });
+  }
+  assert.deepEqual(drafts[0]!.evidence, replayCafe(false).capture);
 });

@@ -1,4 +1,4 @@
-import { readPolicy } from "./outbox.ts";
+import { batchHref, drafts, readPolicy, readTrace } from "./outbox.ts";
 import { Outbox } from "./Outbox.tsx";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -56,13 +56,13 @@ function link(view: string, state: Selection) {
 const hash = () => (typeof window === "undefined" ? "" : window.location.hash);
 export function App() {
   const [policy, setPolicy] = useState(() => readPolicy(hash()));
+  const [trace, setTrace] = useState(() => readTrace(hash()));
   const [view, setView] = useState(initialView);
   const [selected, setSelected] = useState(() => readHash(hash()));
   const [values, setValues] = useState(initialAssumptions);
   const [investment, setInvestment] = useState("");
   const main = useRef<HTMLElement>(null),
     heading = useRef<HTMLHeadingElement>(null);
-  const technicalHref = link("technical", selected);
   const change = (patch: Partial<Selection>) => {
     const next = { ...selected, ...patch };
     setSelected(next);
@@ -73,7 +73,9 @@ export function App() {
       observeHash(window, (nextView) => {
         setView(nextView);
         setPolicy(readPolicy(hash()));
+        setTrace(readTrace(hash()));
         setSelected(readHash(hash()));
+        if (nextView === "case" && readTrace(hash())) return;
         main.current?.focus();
         window.scrollTo(0, 0);
       }),
@@ -87,16 +89,14 @@ export function App() {
       <nav aria-label="Demo" className={view === "case" ? "shop-nav" : ""}>
         <div>
           <b><a className="brand" href="#case">Commerce Reliability Kit</a></b>
-          <a href={view === "case" ? "#technical" : view === "support" ? technicalHref : link("support", selected)}>
-            {view === "case" || view === "support"
-              ? "Technical workspace"
-              : "Return to the order case"}
-          </a>
+          {view === "case" && !trace
+            ? <a href={batchHref(policy, drafts[0])}>Inspect order evidence</a>
+            : <a href={batchHref(policy)}>Back to dispatch outbox</a>}
         </div>
       </nav>
       <main className={view === "case" ? "shop-page" : ""} id="main" ref={main} tabIndex={-1}>
         {view === "case" ? (
-          <Outbox policy={policy} setPolicy={setPolicy} />
+          <Outbox trace={trace} policy={policy} setPolicy={setPolicy} />
         ) : view === "replay" ? (
           <CartonReplay options={selected} onChange={change} />
         ) : view === "support" ? (
@@ -127,11 +127,13 @@ export function App() {
             selectVariant={(variant) => change({ variant, opened: true })}
             selectStage={(stage) => change({ stage })}
             selectTrial={(trial) => change({ trial })}
-            permalink={technicalHref}
+            permalink={link("technical", selected)}
           />
         )}
       </main>
       <footer>
+        {(view === "technical" || view === "replay") &&
+          <><a href={link("support", selected)}>Return to the service call</a> · </>}
         Synthetic records ·{" "}
         <a href="https://github.com/SafetyMP/commerce-reliability-kit">
           Project source

@@ -22,7 +22,7 @@ node dist/packages/cli/index.js demo partial-shipment --format handoff
 
 This [separate fixture](scenarios/partial-shipment.json) has ten units on order, four recorded at handoff and six still open. The duplicate shipment adds nothing. A test can pass because it correctly detected an operational problem.
 
-- **Operations** · [Compare notice policies](docs/guides/demo-guide.md) or [take a service call](https://safetymp.github.io/commerce-reliability-kit/#support).
+- **Operations** · [Compare notice policies](docs/guides/demo-guide.md) or [trace a disputed draft](https://safetymp.github.io/commerce-reliability-kit/#case?policy=check&trace=DEMO-1042).
 - **Engineering** · [Test a connector](docs/guides/cli-guide.md) or [import a capture](docs/guides/IMPORTS.md).
 - **Maintainers** · Run `npm run check` and `npm test`, then follow the [complete checks](docs/maintainers/development.md).
 
