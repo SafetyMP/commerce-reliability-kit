@@ -201,3 +201,22 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
   .customer-call .call-stakes { margin: 0; }
   .dispatch-paper { padding-top: 0; border: 0; }
 }
+
+.callback, .counter { border-top: 1px solid #74513c; padding-top: 26px; }
+.callback h2 { font: 400 clamp(2rem, 3.45vw, 2.8rem)/1.05 Georgia, serif; letter-spacing: -.035em; }
+.callback blockquote { margin: 18px 0; color: #ffcf80; font: 1.45rem/1.32 Georgia, serif; }
+.counter fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
+.counter legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+.counter .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.counter button { min-height: 44px; flex: 1; text-align: center; }
+.counter button:hover { color: #29130c; background: #ffe2aa; }
+.counter .tables { margin: 0; padding: 6px 8px 9px; text-align: center; color: #ffda8d; background: #40231a; border-radius: 5px; }
+.counter .tables svg { display: block; width: 100%; max-height: 100px; }
+.counter .tables figcaption { font-weight: 700; color: inherit; }
+.counter-result:not(:empty) { border-top: 1px dashed #bda994; margin-top: 12px; padding-top: 18px; }
+.counter .continue { color: #29130c; background: #ffbe54; width: 100%; }
+.pilot-recap strong { color: #ffcf80; }
+@media (max-width:790px) {
+  .counter { border-top: 0; padding-top: 0; }
+  .callback p:last-child { margin-bottom: 0; }
+}

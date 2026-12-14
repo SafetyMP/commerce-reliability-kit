@@ -77,3 +77,17 @@ test('changing page coverage and arrival order updates the call and queue from t
   assert.equal(readCall('#case?reply=constructor').reply, null);
   assert.equal(drafts[0]!.balance?.remaining, 2);
 });
+
+test('pickup replays stay on the main case and survive technical review without opening old exercises', () => {
+  for (const time of ['now','late'] as const) for (const cap of [3,5,6,null] as const) {
+    const call = {reply:'follow' as const, reverse:true, missing:true, pickup:{time,cap,shelf:true}};
+    for (const trace of [undefined, drafts[0]]) {
+      const hash = batchHref('check', trace, call);
+      assert.deepEqual(readCall(hash), call);
+      assert.doesNotMatch(hash, /\b(stock|offer)=/);
+    }
+  }
+  assert.equal(readCall('#case?reach=now&listing=3').pickup, undefined);
+  assert.equal(readCall('#case?reply=close&policy=all&reach=now&listing=50').pickup?.cap, null);
+  assert.equal(readCall('#case?reply=close&policy=all&reach=other&listing=3').pickup, undefined);
+});

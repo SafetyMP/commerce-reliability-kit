@@ -16,7 +16,19 @@ The shop drafts an “all shipped” email on the first carton scan. Compare eac
 
 Open each row and compare the revised count, duplicate, canceled handoff and missing page. The icons show the order size and fill in as the shop can account for each lamp. When the result is **Unknown**, no exact balance can be quoted. Check Mina’s next step and expand each order to see who can act. Compare closing her ticket with asking packing to investigate while her email is on hold.
 
+## Take the 4 pm call
+
+Mina counts three lamps when her box arrives. This is a new customer observation. It cannot fill a gap in the shop’s original shipment record. Can she borrow two blue lamps until packing finds the others?
+
+Choose **Call at 4** and **List 3**. Mina can get to the shop before pickup closes at 4:30. Three prior pickups, three web orders and two loaners use all eight inspected lamps. She has five lit tables at six. Now choose **Finish the queue at 5**. Two lamps sit idle while Mina opens with three. Calling on time changes the outcome even with identical stock.
+
+Try **List 5** to make two more web sales possible. **List 6** accepts a web order the shop cannot fill. Select **Use only the shelf count**. Counting twelve lamps says nothing about which ones passed inspection. The blue lamps come from separate inventory examples. No real reservation, call, sale or delivery occurs. The originals still need follow-up.
+
+## Decide what the shop should change
+
 Choose **Compare manual review and a pilot**. Start by letting packing record the corrected count and callback owner in the shop’s existing software. Enter only the extra time a shared report would save over that simpler handoff. With the starting assumptions, 10 minutes saved per case puts the pilot $960 below break-even in its first year. At 15 minutes it comes out $960 ahead. Adjust time, volume, hourly cost or project cost under **Assumptions and calculation**. Choose whether to stay manual, test a connector or trial the report and review the next action.
+
+A positive time estimate can still leave a problem to fix before a trial. The estimate excludes sales, customer goodwill and the cost of loaners. The kit tests notice rules. Staff own the callback and decide whether to hold back stock.
 
 All four orders are fictional. No message is sent. These outcomes establish behavior on the supplied inputs alone. Before a pilot, replay the same drafts under each policy and independently confirm the final handoffs. Then have the operations manager compare similar orders for four weeks under the ticket change and shared report. Track incorrect notices, unnecessary delays, missed callbacks and staff minutes per reviewed order. Count missing records separately. If the ticket change performs as well at lower cost, keep it.
 
@@ -26,7 +38,7 @@ Choose **Technical evidence** at the top of the page or **Inspect order evidence
 
 In Mina’s record, select **Reverse arrival order**. The last message now says three lamps instead of five. The latest packing revision still supports three. This test shows why a correction should be tested in both arrival orders before customer emails are enabled. Select **Remove a shipment page** and check how the unknown balance affects the reply, outbox and shift assignment. Restore the page and reverse the order again to recover the starting conditions.
 
-Use **Back to the dispatch outbox** to return to the call with the current evidence, reply, selected policy and worksheet intact. A full reload resets the worksheet and funding choice.
+Use **Back to the dispatch outbox** to return to the call with the current evidence, reply, selected policy, pickup plan and worksheet intact. Changing the reply starts a fresh callback. Changing the timing, listing, stock evidence or notice policy clears the funding decision so it can be reconsidered. A full reload resets the worksheet and funding choice.
 
 ## When the kit fits
 

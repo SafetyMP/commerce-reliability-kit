@@ -232,7 +232,7 @@ export function CommerceCase({opened, onOpen, stock, offer, selectStock, selectO
   </div>;
 }
 
-export function PilotSheet({values, onValues, investment, onInvestment}: Pick<Props, 'values' | 'onValues' | 'investment' | 'onInvestment'>) {
+export function PilotSheet({values, onValues, investment, onInvestment, obstacle}: Pick<Props, 'values' | 'onValues' | 'investment' | 'onInvestment'> & { obstacle?: string }) {
   const result = pilotValue(values);
   const comparison = result ? [
     { label: 'Recovered labor capacity', value: result.hours * Number(values.rate) },
@@ -275,6 +275,7 @@ export function PilotSheet({values, onValues, investment, onInvestment}: Pick<Pr
           ? 'Ask engineering to replay the correction in both arrival orders. If the balance changes, fix the data before automating notices. Jo still owns the callback.'
           : !result ? 'Complete the worksheet to estimate the pilot’s first-year value.'
           : result.net < 0 ? 'The pilot falls short at this saving. Try the ticket change first and measure the time still spent chasing packing.'
+          : obstacle ? 'The time estimate covers the cost. Before a trial, ' + obstacle
           : 'Trial the report for four weeks. Expand only if the extra time saved covers the cost without more wrong notices, delays or missed callbacks.'}</p>}
     </section>
       </div>

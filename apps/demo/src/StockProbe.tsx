@@ -42,6 +42,14 @@ export type StockPacket = "inspection" | "count";
 export type Offer = 3 | 5 | 6;
 export const stockCapture = (packet: StockPacket) => captures[packet === "inspection" ? 0 : 1]!;
 
+// The separate 4pm count is Mina’s observation. Loaners do not close her order.
+export function counterPlan(cap: Offer, shelf: boolean, late: boolean) {
+  const allocation = replay(stockCapture(shelf ? "count" : "inspection"), cap, 3, 8);
+  const loaners = late ? 0 : allocation.idle === null ? null : Math.min(2, allocation.idle);
+  const webFilled = allocation.unfilled === null ? null : allocation.orders - allocation.unfilled;
+  return { ...allocation, loaners, webFilled, tables: loaners === null ? null : 3 + loaners };
+}
+
 export function StockProbe({packet, offer, selectPacket, selectOffer, lead}: {
   packet: StockPacket;
   offer: Offer | null;

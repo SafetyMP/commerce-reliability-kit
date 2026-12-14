@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ComponentProps } from 'react';
 import { actionLabels, replyForBalance, PilotSheet, type SupportAction } from './CommerceCase.tsx';
 import { evaluationTime } from './carton.ts';
-import { batchHref, notices, policies, simulate, type Call, type Draft, type Policy } from './outbox.ts';
+import { counterPlan, latest, stockCapture } from './StockProbe.tsx';
+import { type Pickup, batchHref, notices, policies, simulate, type Call, type Draft, type Policy } from './outbox.ts';
 
 function ShopWindow() {
   return <svg className="window" viewBox="0 0 460 145" aria-hidden="true" fill="none">
@@ -119,18 +120,127 @@ function goTo(id: string) {
   heading?.scrollIntoView({ block: 'start' });
 }
 
+function DinnerService({ tables }: { tables: number | null }) {
+  const confirmed = tables ?? 3;
+  return <figure className="tables">
+    <svg viewBox="0 0 450 95" aria-hidden="true">
+      <defs>
+        <radialGradient id="candle">
+          <stop stopColor="#fee292" stopOpacity=".7" />
+          <stop offset="1" stopColor="#ffc878" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {Array.from({length: 5}, (_, i) => <g key={i} transform={'translate(' + (45 + 90*i) + ' 0)'}>
+        <path d="M-34 90V57M34 90V57M-34 72h12v18m56-18H22v18M0 58v31m-14 0h28" stroke="#b57952" fill="none" strokeWidth="3" strokeLinecap="round"/>
+        <ellipse cy="55" rx="31" ry="6" fill="#dfac76"/>
+        {i < confirmed && <>
+          <circle cy="36" r="46" fill="url(#candle)" />
+          <path d="M-14 27h28l13 29h-54Z" fill="#ffebaa" opacity=".47"/>
+          <path d="M0 25v29m-8 0H8" stroke="#ffeaaa" strokeWidth="3"/>
+          <path d="M-15 28a15 15 0 0 1 30 0Z" fill={i < 3 ? '#f27a46' : '#57ada7'} stroke="#ffdd98" strokeWidth="1.6"/>
+        </>}
+      </g>)}
+    </svg>
+    <figcaption>{confirmed} of 5 tables {tables === null ? 'confirmed' : 'lit'} at six</figcaption>
+  </figure>;
+}
+
+function FourOClock({call, policy, select}: {
+  call: Call; policy: Policy; select: (next: Pickup) => void;
+}) {
+  const choice = call.pickup;
+  const late = choice?.time === 'late';
+  const plan = choice?.cap ? counterPlan(choice.cap, choice.shelf, late) : null;
+  const stock = latest(stockCapture(choice?.shelf ? 'count' : 'inspection'), 'warehouse').fields;
+  function reach(time: Pickup['time']) {
+    select({time, cap: choice?.cap ?? null, shelf: choice?.shelf ?? false});
+  }
+  return <>
+    <section className="shop callback" aria-labelledby="callback-title">
+      <p className="edition">Mina’s café · 4 pm</p>
+      <h2 id="callback-title" tabIndex={-1}>Pickup closes at 4:30.</h2>
+      <p>{call.reply === 'close' ? 'Jo closed the ticket. Mina has to call a second time and leaves a message.'
+        : call.reply === 'confirm' ? 'Jo gets back from the packing bench. Mina has left a message.'
+        : 'It’s time for Jo’s promised call. Mina sends a message.'}</p>
+      <blockquote>“The box is here. I counted three. Can I borrow two in another color for tonight?”</blockquote>
+      <p>{policy === 'all' ? 'Jo must correct the “all shipped” email too. ' : ''}
+        {call.missing ? 'Mina’s count tells Jo what she needs tonight. Packing still owes her the full shipment record.'
+          : 'Even if she borrows two, packing still owes her the originals.'}</p>
+      <fieldset>
+        <legend>When will Jo answer?</legend>
+        <div className="choices">
+          <button type="button" aria-pressed={choice?.time === 'now'} onClick={() => reach('now')}>Call at 4</button>
+          <button type="button" aria-pressed={late} onClick={() => reach('late')}>Finish the queue at 5</button>
+        </div>
+      </fieldset>
+      <p aria-live="polite">{choice && (late ? 'Mina has missed pickup. Replay the afternoon stock decision. What if you held two back?'
+        : 'Mina can get here by 4:20. How many lamps should you keep off the website?')}</p>
+    </section>
+    <section className="manifest counter" aria-labelledby="stock-title">
+      <div className="paper">
+        <div className="folio">Blue loaners · Pickup counter</div>
+        <h2 id="stock-title">Who gets a lamp?</h2>
+        <p>{choice?.shelf ? stock.quantity + ' on the shelf. How many are usable is unknown.' :
+          stock.quantity + ' lamps passed inspection.'} Three prior pickups come first. Eight shoppers want one each online. Mina can only borrow from what’s left before 4:30.</p>
+        {!choice ? <p className="slip-balance">Choose when Jo answers to plan the remaining stock.</p> : <>
+          <fieldset>
+            <legend>How many will you offer online?</legend>
+            <div className="choices">
+              {([3,5,6] as const).map(cap => <button key={cap} type="button" aria-pressed={choice.cap === cap}
+                onClick={() => select({...choice, cap})}>List {cap}</button>)}
+            </div>
+          </fieldset>
+          <label className="page-switch"><input type="checkbox" checked={choice.shelf}
+            onChange={e => select({...choice, shelf:e.currentTarget.checked})}/> Use only the shelf count</label>
+          <div aria-live="polite" className="counter-result">{plan && <>
+            <DinnerService tables={plan.tables}/>
+            <p>{late ? 'The counter closed before Jo called.' : plan.loaners === null ? 'Check inspection before offering loaners.'
+              : plan.loaners === 2 ? 'Mina collects two loaners at 4:20.' : 'No loaners left. Mina opens with three lamps.'}</p>
+            <p>{plan.webFilled === null ? 'No reliable pickup or online allocation. A shelf count can include lamps awaiting inspection.'
+              : <>{plan.counterFilled} earlier pickups protected. <strong>{plan.webFilled} web orders filled · {plan.turnedAway} turned away.</strong>
+                {' '}{plan.unfilled ? 'One accepted order must wait.' : late && plan.idle ? 'Two lamps stay on the shelf after closing.' :
+                  choice.cap === 3 ? 'Two more people could buy online if you released the loaners.' : 'Try listing three to protect the two loaners.'}</>}</p>
+            <button type="button" className="continue" onClick={() => goTo('pilot-title')}>Compare manual review and a pilot ↓</button>
+          </>}</div>
+        </>}
+      </div>
+    </section>
+  </>;
+}
+
+function pilotLesson(policy: Policy, call: Call) {
+  const choice = call.pickup;
+  if (!choice?.cap) return { recap: 'Follow the call through pickup before judging the result.', obstacle: 'finish the pickup decision.' };
+  const plan = counterPlan(choice.cap, choice.shelf, choice.time === 'late');
+  const recap = plan.webFilled === null ? (choice.time === 'late' ? 'Mina missed pickup. The shop also made promises before inspection.' : 'Inspection is unresolved. Count promises made without a usable stock record.')
+    : plan.tables === 5 ? 'Mina lit all five tables because Jo called in time and the shop gave up two possible web sales.'
+    : choice.time === 'late' ? 'Mina opened with three lamps because the call came too late.'
+    : 'Mina opened with three lamps. The shop put its remaining stock online.';
+  const obstacle = policy === 'all' ? 'fix the three unsupported notices.'
+    : policy === 'none' ? 'let Oak House get its verified update.'
+    : call.reply === 'close' ? 'assign a callback so customers don’t have to chase the shop.'
+    : choice.time === 'late' ? 'assign callbacks before pickup closes.'
+    : plan.webFilled === null ? 'verify which stock can be offered.'
+    : plan.unfilled ? 'stop accepting more web orders than the shop can fill.' : '';
+  return {recap, obstacle};
+}
+
 export function Outbox({ policy, setPolicy, trace, call, setCall, ...pilot }: Props) {
   const orders = notices(call);
   const current = orders.find(row => row.orderId === trace?.orderId);
   const cafe = orders[0]!;
   const trial = policy && simulate(policy, orders);
+  const lesson = policy && pilotLesson(policy, call);
   const reply = call.reply && replyForBalance(cafe.balance?.remaining, call.reply);
   function change(patch: Partial<Call>) {
     const next = { ...call, ...patch };
+    if (patch.reply && patch.reply !== call.reply) delete next.pickup;
+    if (next.pickup !== call.pickup || next.reply !== call.reply) pilot.onInvestment('');
     setCall(next);
     window.history.replaceState(null, '', batchHref(policy, trace, next));
   }
   function choose(choice: Policy) {
+    if (choice !== policy) pilot.onInvestment('');
     setPolicy(choice);
     window.history.replaceState(null, '', batchHref(choice, trace, call));
   }
@@ -138,11 +248,11 @@ export function Outbox({ policy, setPolicy, trace, call, setCall, ...pilot }: Pr
     <section className="shop customer-call" aria-labelledby="outbox-title">
       <p className="edition">North Quay Lighting · Service desk</p>
       <h1 id="outbox-title">Five tables.<br/>One shipping notice.</h1>
-      <p className="premise">You’re Jo at the lighting shop. A carton scan just triggered an email to Mina. Her café opens at six. She still has time to pick up any missing lamps.</p>
+      <p className="premise">You’re Jo at the lighting shop. The shop emails Mina as soon as one box ships. Her café opens at six. She needs an answer before pickup closes at 4:30.</p>
       <button className="jump-slip" type="button" onClick={() => goTo('call-title')}>Check Mina’s packing slip ↓</button>
       <ShopWindow/>
       <blockquote>“Your email says a carton shipped. Can I count on all five tonight?”<cite>Mina · Café owner</cite></blockquote>
-      <p className="call-stakes">Who follows up on the rest of the order? Interrupt packing and the next order waits. Close the call too soon and Mina could miss pickup.</p>
+      <p className="call-stakes">Today Jo has to interrupt packing to check the count. Try the kit on the shop’s email rule. Can it flag a bad promise while Jo still has time to help?</p>
     </section>
     <section className="manifest" aria-labelledby="call-title">
       <div className="paper ticket-call">
@@ -175,7 +285,7 @@ export function Outbox({ policy, setPolicy, trace, call, setCall, ...pilot }: Pr
       <section className="shop batch" aria-labelledby="batch-title">
         <p className="edition">Next · Operations manager</p>
         <h2 id="batch-title" tabIndex={-1}>Who else is waiting?</h2>
-        <p>The shop also drafts an “all shipped” email after the first scan. Four drafts are waiting, including Mina’s. Should you trust the scan, stop the queue or check each order against packing’s latest count?</p>
+        <p>The first scan also triggers a second email saying the whole order shipped. Before switching that rule on, use the kit to test it against four orders, including Mina’s. Who would get the wrong answer?</p>
         <fieldset>
           <legend>What should the shop do?</legend>
           <div className="choices">
@@ -194,14 +304,16 @@ export function Outbox({ policy, setPolicy, trace, call, setCall, ...pilot }: Pr
                 : 'Oak House gets its update. Packing investigates the void at Studio West. The integration owner retrieves the missing page for Linden Books.'}</p>
             <div className="shift">
               <strong>Mina’s next step</strong>
-              <p>{policy === 'all' ? 'Stop the unsupported email and have Jo correct the promise.'
+              <p>{policy === 'all' ? 'Jo would have to correct the second email and reach Mina before pickup ends.'
                 : !reply ? 'Choose Jo’s reply above to give someone the next action.'
                 : call.reply === 'close' ? 'The email is on hold. Jo closed the call. Nobody is assigned to call Mina before pickup ends. Reopen the call and assign a callback.'
                 : call.reply === 'confirm' ? reply.work + ' Jo needs to call Mina with the result before pickup closes.'
                 : reply.work}</p>
               {call.missing && <p>The integration owner needs to recover Mina’s missing page before Jo quotes a balance.</p>}
             </div>
-            <button type="button" onClick={() => goTo('pilot-title')}>Compare manual review and a pilot ↓</button>
+            <button type="button" onClick={() => goTo(reply ? 'callback-title' : 'call-title')}>
+              {reply ? 'Take the 4 pm call ↓' : 'Answer Mina first ↑'}
+            </button>
           </> : <p>Try each policy. Watch for both early promises and avoidable delays.</p>}
         </div>
         {!current && <a className="technical-open" href={batchHref(policy, cafe, call)}>Technical · Test the packing correction ↓</a>}
@@ -242,20 +354,25 @@ export function Outbox({ policy, setPolicy, trace, call, setCall, ...pilot }: Pr
     </section>
     </>}
     {current && <NoticeTrace row={current} orders={orders} policy={policy} call={call} change={change} />}
-    {trial && <section className="outbox-pilot" aria-labelledby="pilot-title">
+    {policy && reply && <FourOClock call={call} policy={policy} select={pickup => change({pickup})}/>}
+    {trial && lesson && (!reply || call.pickup?.cap) && <section className="outbox-pilot" aria-labelledby="pilot-title">
       <div className="shop">
         <p className="edition">Decision · Operations budget</p>
         <h2 tabIndex={-1} id="pilot-title">Is a shared report worth a trial?</h2>
-        <p>Today Jo calls packing to reconstruct the order. First try a small change in the existing shop software. Have packing record the corrected count and name the person who will call back. How much more time would a shared report save?</p>
+        <p className="pilot-recap"><strong>{lesson.recap}</strong> The kit tests which promises the records support. Staff still own the call and decide who gets the stock.</p>
+        <p>Start with a cheaper change. Let packing put the corrected count and callback owner on Jo’s ticket. Could a shared report do better?</p>
         <p>{trial.unsupported ? 'Time the calls needed to correct the three unsupported notices.' :
           trial.delayed ? 'Include time spent handling inquiries from customers waiting for valid updates.' :
           'Time the three exceptions separately from Oak House’s routine update.'}</p>
-        <p>Try saving 10 or 15 minutes beyond that simpler handoff. Start with 40 reviews a month, $48 an hour and $4,800 in first-year costs. The estimate values staff time, not cash savings.</p>
+        <p>Try saving 10 or 15 minutes beyond that simpler handoff. At 40 monthly reviews, $48 an hour and $4,800 in costs, the estimate values staff time. It excludes sales and loaners.</p>
         <p><strong>Four weeks on the service desk</strong> · Have the operations manager compare similar orders under both approaches. Count wrong notices, avoidable delays, missed callbacks and staff minutes per order.</p>
-        <button type="button" onClick={() => goTo('call-title')}>Change Jo’s reply ↑</button>
+        <div className="choices">
+          <button type="button" onClick={() => goTo('call-title')}>Change Jo’s reply ↑</button>
+          {reply && <button type="button" onClick={() => goTo('callback-title')}>Replay pickup ↑</button>}
+        </div>
         <p><a className="case-story" href="https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/commerce.md" target="_blank" rel="noopener noreferrer">SafetyMP · The price of an early promise (opens in a new tab)</a></p>
       </div>
-      <PilotSheet {...pilot}/>
+      <PilotSheet {...pilot} obstacle={lesson.obstacle}/>
     </section>}
   </div>;
 }
