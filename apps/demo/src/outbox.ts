@@ -1,3 +1,4 @@
+import type { SupportAction } from './CommerceCase.tsx';
 import { Context } from '../../../packages/core/context.ts';
 import { fulfillment } from '../../../packages/core/rules.ts';
 import { reviewShipmentNotice } from '../../../packages/core/notice.ts';
@@ -54,8 +55,31 @@ export const drafts = [
     'Ask the integration owner to retrieve all pages before quoting a balance.'),
 ];
 
-export function simulate(policy: Policy) {
-  const rows = drafts.map(draft => ({
+export type Call = { reply: SupportAction | null; missing: boolean; reverse: boolean };
+export function readCall(hash: string): Call {
+  const q = new URLSearchParams(hash.split('?')[1]);
+  const reply = q.get('reply');
+  return {
+    reply: reply === 'close' || reply === 'follow' || reply === 'confirm' ? reply : null,
+    missing: q.get('page') === 'missing',
+    reverse: q.get('arrivals') === 'reversed',
+  };
+}
+
+export function notices(call: Call): Draft[] {
+  const { capture, balance, decision } = replayCafe(call.reverse, call.missing);
+  const cafe = {
+    ...drafts[0]!, evidence: capture, balance, decision,
+    record: 'Packing changed five lamps to three at 10:08. ' +
+      (call.reverse ? 'The correction arrived last.' : 'The older count arrived last.'),
+    task: call.missing ? 'The integration owner must retrieve the missing page before Jo quotes a balance.'
+      : drafts[0]!.task,
+  };
+  return [cafe, ...drafts.slice(1)];
+}
+
+export function simulate(policy: Policy, orders = drafts) {
+  const rows = orders.map(draft => ({
     ...draft,
     send: policy === 'all' || (policy === 'check' && draft.decision === 'supported'),
   }));
@@ -69,20 +93,6 @@ export function simulate(policy: Policy) {
   };
 }
 
-export function worklist(policy: Policy) {
-  const { rows, sent, held } = simulate(policy);
-  return [
-    'North Quay Lighting · Synthetic dispatch simulation · ' + evaluationTime,
-    policies[policy] + ' · ' + sent + ' to send · ' + held + ' to hold',
-    'Only recorded handoffs are evaluated. No delivery confirmed or notices sent.',
-    ...rows.map(row => [
-      [row.orderId, row.customer, row.send ? 'SEND' : 'HOLD', row.decision].join(' · '),
-      row.balance ? row.balance.shipped + ' recorded, ' + row.balance.remaining + ' open.' : 'Balance unknown.',
-      row.record, row.task,
-    ].join('\n')),
-  ].join('\n\n') + '\n';
-}
-
 export type Draft = typeof drafts[number];
 
 export function readTrace(hash: string): Draft | undefined {
@@ -90,18 +100,26 @@ export function readTrace(hash: string): Draft | undefined {
   return drafts.find(row => row.orderId === id);
 }
 
-export function batchHref(policy: Policy | null, trace?: Draft) {
+export function batchHref(policy: Policy | null, trace?: Draft, call?: Call) {
   const q = new URLSearchParams();
   if (policy) q.set('policy', policy);
   if (trace) q.set('trace', trace.orderId);
+  if (call?.reply) q.set('reply', call.reply);
+  if (call?.missing) q.set('page', 'missing');
+  if (call?.reverse) q.set('arrivals', 'reversed');
   return q.size ? '#case?' + q : '#case';
 }
 
 // Replay only the café's two recorded revisions. Keep source revisions, identity
 // and coverage fixed. Changing the arrival order cannot change the order itself.
-export function replayCafe(reverse: boolean) {
+export function replayCafe(reverse: boolean, missing = false) {
   const row = drafts[0]!;
   const capture = structuredClone(row.evidence);
+  if (missing) {
+    const page = capture.coverage.find(scope => scope.resource === 'shipments')!;
+    page.status = 'partial';
+    page.pagination = 'remaining';
+  }
   const events = capture.observations.filter(event => event.entityType === 'shipment');
   const times = events.map(event => event.ingestedAt!);
   if (reverse) {

@@ -24,12 +24,11 @@ const { App } = await import('../src/App.tsx');
 const { EvidencePanel, MetricFacts, ResultStrip, StatusBadge } = await import('../src/components.tsx');
 hook.deregister();
 
-test('a merchant can see the decision, three policies and four drafts before learning the outcome', () => {
+test('the first visit asks for a real service decision before revealing the outbox', () => {
   const html = renderToStaticMarkup(createElement(App));
-  for (const word of ['Can we send the', 'You run this lighting shop', 'Check each order', 'Send all',
-    'Hold all', 'Dispatch outbox', 'Mina’s Café', 'Oak House', 'Studio West', 'Linden Books', 'No emails go out']) assert(html.includes(word));
-  assert.equal(html.match(/<summary>/g)?.length, 4);
-  assert.doesNotMatch(html, /to send ·|to hold|Download the shift worklist|Read Jo’s order file/);
+  for (const word of ['Five tables.', 'You’re Jo', 'Mina’s packing slip', 'Shipment page missing', '3 recorded · 2 still open',
+    'Close as complete', 'Schedule a callback', 'Ask the packing team', 'Technical evidence', 'No messages are sent']) assert(html.includes(word), word);
+  assert.doesNotMatch(html, /Dispatch outbox|to send ·|to hold|Download|Read Jo’s order file/);
 });
 
 test('the support desk establishes the café and the merchant before revealing the order or a solution', () => {

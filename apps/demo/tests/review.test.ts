@@ -1,9 +1,8 @@
 import test from 'node:test';
-import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluateScenario, scenarios } from '../src/evaluator.ts';
 import { compareRuns } from '../src/reports.ts';
-import { createExport, downloadExport, escapeHTML, renderHTML } from '../src/export.ts';
+import { createExport, escapeHTML, renderHTML } from '../src/export.ts';
 import type { Policy } from '../src/types.ts';
 
 test('a time-only comparison names the changed time without inventing policy or evidence changes', () => {
@@ -75,45 +74,10 @@ test('HTML escapes every string field, including IDs, times, coverage and full-r
   assert.equal(escapeHTML(payload).includes('<'), false);
 });
 
-// These are download lifecycle unit checks, not browser/download acceptance.
-function downloadEnvironment(t: TestContext, fail?: 'create' | 'append' | 'click') {
-  const calls: string[] = [];
-  const callbacks: (() => void)[] = [];
-  const link = {
-    href: '', download: '',
-    click() { calls.push('click'); if (fail === 'click') throw new Error('click rejected'); },
-    remove() { calls.push('remove'); },
-  };
-  t.mock.method(URL, 'createObjectURL', () => { calls.push('allocate'); return 'blob:review'; });
-  t.mock.method(URL, 'revokeObjectURL', (url: string) => { assert.equal(url, 'blob:review'); calls.push('revoke'); });
-  t.mock.method(globalThis, 'setTimeout', (callback: () => void) => { callbacks.push(callback); return 1; });
-  const oldDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
-  Object.defineProperty(globalThis, 'document', { configurable: true, value: {
-    createElement(tag: string) { assert.equal(tag, 'a'); if (fail === 'create') throw new Error('create rejected'); return link; },
-    body: { append() { calls.push('append'); if (fail === 'append') throw new Error('append rejected'); } },
-  } });
-  t.after(() => { if (oldDocument) Object.defineProperty(globalThis, 'document', oldDocument); else Reflect.deleteProperty(globalThis, 'document'); });
-  return { calls, callbacks, link };
-}
-
-test('download gives the browser time to consume the selected blob before revoking it', t => {
-  const { calls, callbacks, link } = downloadEnvironment(t);
-  const artifact = createExport(evaluateScenario('partial-shipment', 'faulty'), 'html');
-  downloadExport(artifact);
-  assert.equal(link.download, artifact.filename);
-  assert.equal(link.href, 'blob:review');
-  assert.deepEqual(calls, ['allocate', 'append', 'click', 'remove']);
-  assert.equal(callbacks.length, 1);
-  callbacks[0]!();
-  assert.equal(calls.at(-1), 'revoke');
-});
-
-for (const fail of ['create', 'append', 'click'] as const) test(`download ${fail} failure propagates and leaves no blob or anchor behind`, t => {
-  const { calls, callbacks } = downloadEnvironment(t, fail);
-  const selected = evaluateScenario('partial-shipment', 'faulty');
-  assert.throws(() => downloadExport(createExport(selected, 'json')), new RegExp(`${fail} rejected`));
-  assert.equal(calls.filter(c => c === 'allocate').length, calls.filter(c => c === 'revoke').length);
-  if (fail !== 'create') assert(calls.includes('remove'));
-  assert.equal(callbacks.length, 0);
-  assert.equal(selected.assertions[0]!.status, 'FAIL');
+test('standalone report serialization remains pure without browser APIs', () => {
+  const report = evaluateScenario('partial-shipment', 'corrected');
+  const original = structuredClone(report);
+  assert.equal(createExport(report, 'html').content, renderHTML(report));
+  assert.deepEqual(JSON.parse(createExport(report, 'json').content), report);
+  assert.deepEqual(report, original);
 });

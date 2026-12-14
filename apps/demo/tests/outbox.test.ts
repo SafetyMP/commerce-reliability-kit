@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { evaluate, reviewShipmentNotice } from '../../../packages/core/index.ts';
 import { result } from '../../../packages/core/context.ts';
 import { evaluationTime } from '../src/carton.ts';
-import { drafts, readPolicy, replayCafe, simulate, worklist } from '../src/outbox.ts';
+import { batchHref, drafts, notices, readCall, readPolicy, replayCafe, simulate } from '../src/outbox.ts';
 
-test('each exported capture yields the same decision through the full validator and evaluator', () => {
+test('each in-page capture yields the same decision through the full validator and evaluator', () => {
   const expected = [
     ['open', 3, 2], ['supported', 3, 0], ['open', 0, 5], ['unknown', undefined, undefined],
   ];
@@ -25,8 +25,11 @@ test('distinct policies expose bad promises versus unnecessary delays for identi
     return [sent, held, unsupported, delayed];
   }), [[4, 0, 3, 0], [0, 4, 0, 1], [1, 3, 0, 0]]);
   assert.equal(readPolicy('#case?policy=constructor'), null);
-  assert.match(worklist('check'), /Oak House · SEND · supported/);
-  assert.match(worklist('check'), /Linden Books · HOLD · unknown\nBalance unknown/);
+  const checked = simulate('check').rows;
+  assert.deepEqual(checked.map(r => [r.customer, r.send, r.decision]), [
+    ['Mina’s Café', false, 'open'], ['Oak House', true, 'supported'],
+    ['Studio West', false, 'open'], ['Linden Books', false, 'unknown'],
+  ]);
 });
 
 test('missing, duplicate, inconsistent, canceled and surplus findings never support an all-shipped notice', () => {
@@ -53,4 +56,24 @@ test('the café correction changes the shortcut but never the evidence-backed no
     assert.deepEqual(reviewShipmentNotice(report.checks, 'shop', 'DEMO-1042'), { decision, balance });
   }
   assert.deepEqual(drafts[0]!.evidence, replayCafe(false).capture);
+});
+
+test('changing page coverage and arrival order updates the call and queue from the same evaluator', () => {
+  for (const reverse of [false, true]) for (const missing of [false, true]) {
+    const call = {reply: 'confirm' as const, reverse, missing};
+    assert.deepEqual(readCall(batchHref('all', drafts[0], call)), call);
+    const orders = notices(call);
+    const cafe = orders[0]!;
+    const report = evaluate(cafe.evidence, {evaluationTime});
+    const review = reviewShipmentNotice(report.checks, 'shop', cafe.orderId);
+    assert.deepEqual(cafe.balance, review.balance);
+    assert.equal(review.decision, missing ? 'unknown' : 'open');
+    assert.equal(cafe.balance?.remaining, missing ? undefined : 2);
+    const trial = simulate('check', orders);
+    assert.equal(trial.sent, 1);
+    assert.equal(trial.rows.filter(row => row.balance === null).length, missing ? 2 : 1);
+    assert.deepEqual(orders.slice(1), drafts.slice(1));
+  }
+  assert.equal(readCall('#case?reply=constructor').reply, null);
+  assert.equal(drafts[0]!.balance?.remaining, 2);
 });

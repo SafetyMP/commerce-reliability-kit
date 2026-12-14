@@ -2,7 +2,7 @@
 
 ## Dispatch review · Unreleased, 2026-12-13
 
-- Compare three dispatch policies on four synthetic captures and download each order or the shift worklist.
+- Answer a customer call, compare three dispatch policies on four synthetic captures and adjust the cost of a pilot. Technical evidence and shift assignments stay in the browser.
 - Use [reviewShipmentNotice](../guides/demo-guide.md#check-a-real-integration-offline) to check a complete handoff claim against a single evaluated capture.
 - Find guides and reference material in the [documentation index](../README.md). Updated fixture provenance changes scenario input hashes. See [compatibility](../reference/COMPATIBILITY.md#shipment-notices).
 
@@ -17,7 +17,7 @@
 - JSON, escaped standalone HTML, and JUnit reports with separate diagnostic/assertion denominators.
 - Evidence/scenario/report contract 1.1.0: point-capture boundaries and conservative unknown/non-atomic handling. External captures evaluate diagnostic/finding expectations plus completion without injecting fixture outcomes.
 - Rules 1.1.1 retain mapped orders, orphan shipment obligations, and blocked deadlines as inconclusive subjects instead of silently removing them from finding-absence checks.
-- Six-fixture React demo with evidence inspection, policy controls, comparison, bounded session history, and local JSON/HTML downloads.
+- Six-fixture React demo with evidence inspection, policy controls, comparison, and bounded session history. The current experience replaces the earlier file actions with in-page review.
 - Public contribution/security/support guidance, Pages workflow, hash navigation, static metadata, and publication inventory checks.
 
 No release tag, registry publication, provider validation, or production certification is implied. See [compatibility](../reference/COMPATIBILITY.md) for version boundaries.

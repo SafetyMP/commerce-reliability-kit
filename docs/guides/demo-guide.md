@@ -1,6 +1,12 @@
-# Check the dispatch outbox
+# What can Jo promise Mina?
 
-[Open North Quay Lighting](https://safetymp.github.io/commerce-reliability-kit/). The shop drafts an “all shipped” email when it sees a carton scan. Four drafts are waiting. One customer needs time to collect any missing lamps before opening her café. As the operations lead, decide how to release updates without sending people the wrong information.
+[Open North Quay Lighting](https://safetymp.github.io/commerce-reliability-kit/). Mina has five tables to set for the café’s first dinner service at six. A carton notice has arrived. Packing corrected five lamps to three. Jo can still help Mina arrange pickup.
+
+Choose a reply. Closing the case leaves two lamps without an owner. A callback gives Jo the follow-up. Interrupting packing lets the team check the handoff while the next order waits. Select **Shipment page missing** and check which quantities Jo can still confirm. Restore the page before continuing.
+
+## Review all four notices
+
+The shop drafts an “all shipped” email on the first carton scan. Compare each policy on the same orders.
 
 | Choice | Emails proposed | Business consequence in this simulation |
 | --- | --- | --- |
@@ -8,17 +14,19 @@
 | Hold all | 0 | Oak House waits even though the shop recorded its entire order at handoff. |
 | Check each order | 1 | Oak House gets its update. Two orders go to fulfillment and one needs another shipment page. |
 
-Open each row and compare the revised count, duplicate, canceled handoff and missing page. The icons show the order size and fill in as the shop can account for each lamp. When the result is **Unknown**, no exact balance can be quoted. Download the worklist to see a next step for each team, including the records behind any unsupported promises.
+Open each row and compare the revised count, duplicate, canceled handoff and missing page. The icons show the order size and fill in as the shop can account for each lamp. When the result is **Unknown**, no exact balance can be quoted. Check Mina’s next step and expand each order to see who can act. Compare closing her ticket with asking packing to investigate while her email is on hold.
+
+Choose **Compare manual review and a pilot**. With the starting assumptions, 10 minutes saved per case puts the pilot $960 below break-even in its first year. At 15 minutes it comes out $960 ahead. Adjust time, volume, hourly cost or project cost under **Assumptions and calculation**. Choose whether to stay manual, test a connector or trial the report and review the next action.
 
 All four orders are fictional. No message is sent. These outcomes establish behavior on the supplied inputs alone. For a pilot, compare both rules on the same historical drafts, independently confirm the final handoffs and track incorrect notices, unnecessary delays and staff time per reviewed order. Count missing records separately.
 
 ## Inspect order evidence
 
-Choose **Inspect order evidence** at the top of the outbox or inside any order. The selected policy stays in place while you review the order. The [corrected count](https://safetymp.github.io/commerce-reliability-kit/#case?policy=check&trace=DEMO-1042) arrived before the original count. The latest revision records three lamps, so the shop should keep two open. Switch to Linden Books to see why a missing page leaves the balance unknown.
+Choose **Technical evidence** at the top of the page or **Inspect order evidence** inside a draft. The selected policy stays in place while you review the order. The [corrected count](https://safetymp.github.io/commerce-reliability-kit/#case?policy=check&trace=DEMO-1042) arrived before the original count. The latest revision records three lamps, so the shop should keep two open. Switch to Linden Books to see why a missing page leaves the balance unknown.
 
-In Mina’s record, select **Reverse arrival order**. The last message now says three lamps instead of five. The latest packing revision still supports three. This test shows why a correction should be tested in both arrival orders before customer emails are enabled. The downloaded capture always contains the original arrivals.
+In Mina’s record, select **Reverse arrival order**. The last message now says three lamps instead of five. The latest packing revision still supports three. This test shows why a correction should be tested in both arrival orders before customer emails are enabled. Select **Remove a shipment page** and check how the unknown balance affects the reply, outbox and shift assignment. Restore the page and reverse the order again to recover the starting conditions.
 
-Use **Back to the dispatch outbox** to return to the four drafts. Each evidence view includes a downloadable capture and a command for checking the same result offline.
+Use **Back to the dispatch outbox** to return to the call with the current evidence, reply, selected policy and worksheet intact. A full reload resets the worksheet and funding choice.
 
 ## When the kit fits
 
@@ -28,22 +36,17 @@ Use **Back to the dispatch outbox** to return to the four drafts. Each evidence 
 
 ## Check a real integration offline
 
-After the [build](../../README.md#quick-start), expand Mina’s row and download its JSON capture to the repository root. Run the command there.
+The browser walkthrough is complete on its own. For an integration test, use the [build instructions](../../README.md#quick-start) and run this example from the repository root with Node.js. The separate ten-unit fixture has four units recorded and six open.
 
 ```sh
-node dist/packages/cli/index.js analyze DEMO-1042-capture.json --at 2026-10-28T10:15:00Z --format handoff
-```
-
-Expect three lamps recorded and two open. For a programmatic check run the following with `node --input-type=module` from that directory.
-
-```js
+node --input-type=module <<'JS'
 import { readFileSync } from 'node:fs';
 import { evaluate, reviewShipmentNotice } from './dist/packages/core/index.js';
 
-const evidence = JSON.parse(readFileSync('DEMO-1042-capture.json', 'utf8'));
-const report = evaluate(evidence, { evaluationTime: '2026-10-28T10:15:00Z' });
-const review = reviewShipmentNotice(report.checks, 'shop', 'DEMO-1042');
-console.log(review.decision, review.balance);
+const example = JSON.parse(readFileSync('scenarios/partial-shipment.json', 'utf8'));
+const report = evaluate(example);
+console.log(reviewShipmentNotice(report.checks, 'shop', 'A'));
+JS
 ```
 
 Pass checks from **one evaluated capture** with the exact source and order identity. Verify the merchant account, clock, location scope and pagination yourself. The projection accepts a single conclusive, passing order result with a positive obligation, zero surplus and no open lines as `supported`. Partial orders are `open`. Zero obligations or surpluses require separate review as an `exception`. Missing, ambiguous or inconclusive results are `unknown`. Only `supported` backs a complete handoff claim. The other outcomes all count as unsupported, including unknowns. Delivery to a customer requires other evidence.
@@ -86,9 +89,7 @@ Choose **What would you fund?** to assign a next step to operations or engineeri
 
 The [replay](../../apps/demo/src/carton.ts) runs the same [fulfillment rule](../../packages/core/rules.ts) used by the CLI. Every capture is synthetic. The shop declares coverage for a single point in time. The example connector uses the last arrival for one carton. It makes no claim about any provider.
 
-Expand **Run the same capture through the CLI**. Download the JSON and run the displayed command from a built checkout. Exit 0 means the kit could evaluate the capture. A tied conflict or missing page exits 2. The CLI’s analyze mode reports what the source supports. It does not validate a connector’s reply.
-
-To test your own connector offline, send the two shipment observations to its test adapter in ascending `ingestedAt` order. Preserve the original `updatedTime` values. Compare the final count with the handoff, then repeat from a clean state with the reversed capture. For unresolved balances check that the adapter withholds exact counts. The browser never receives your connector’s data.
+Expand **What the next shift can verify**. Try a tied correction and compare it with a complete, dated correction. A tied conflict or missing page prevents a conclusive count. With sufficient evidence, Jo can identify the open lamps and contact packing. An arrival time by itself cannot settle the dispute.
 
 ### Trace the selected order
 

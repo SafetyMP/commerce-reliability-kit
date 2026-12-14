@@ -33,19 +33,3 @@ export function createExport(report: RunReport, format: 'json' | 'html'): Export
   return { filename: `commerce-demo-${name}.${format}`, mime: format === 'json' ? 'application/json;charset=utf-8' : 'text/html;charset=utf-8',
     content: format === 'json' ? JSON.stringify(report, null, 2) : renderHTML(report) };
 }
-/** Call only from a user gesture. Resources are released even if the browser rejects a download. */
-export function downloadExport(artifact: ExportArtifact): void {
-  const link = document.createElement('a');
-  const url = URL.createObjectURL(new Blob([artifact.content], { type: artifact.mime }));
-  let requested = false;
-  try {
-    link.href = url; link.download = artifact.filename; document.body.append(link); link.click();
-    requested = true;
-  } finally {
-    link.remove();
-    // The browser may consume the blob after click() returns. This is resource
-    // cleanup, not simulated progress or confirmation that a file was saved.
-    if (requested) setTimeout(() => URL.revokeObjectURL(url), 1000);
-    else URL.revokeObjectURL(url);
-  }
-}

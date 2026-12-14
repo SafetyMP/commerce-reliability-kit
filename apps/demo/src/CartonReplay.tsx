@@ -14,7 +14,6 @@ export function CartonReplay({ options, onChange }: Props) {
         : revision === 'duplicate'
           ? 'Both messages describe the same handoff. Call packing about the two open lamps.'
           : 'The 10:08 correction supersedes the 10:06 count. Ask packing about the two open lamps.';
-  const capture = encodeURIComponent(JSON.stringify(evidence, null, 2));
   return <article className="carton">
     <p className="dispatch-kicker">North Quay Lighting · Order DEMO-1042 · Synthetic replay</p>
     <h1>One carton, two messages</h1>
@@ -57,16 +56,11 @@ export function CartonReplay({ options, onChange }: Props) {
     </section>
     <p>A recorded handoff alone cannot establish delivery to Mina.</p>
     <details>
-      <summary>Run the same capture through the CLI</summary>
-      <p>The replay runs the kit’s fulfillment rule on synthetic records. The JSON includes source revisions,
-        arrival times and shipment coverage. The shortcut is an illustrative connector. No store is connected.</p>
-      <a className="secondary" download="carton-capture.json" href={'data:application/json;charset=utf-8,' + capture}>
-        Download capture (JSON)
-      </a>
-      <p>After building the kit, put the file in the project root and run</p>
-      <code>node dist/packages/cli/index.js analyze carton-capture.json --at {evaluationTime} --format handoff</code>
-      <p>Exit 2 means the records leave the quantity unresolved. Exit 0 means the kit could evaluate the capture.
-        The CLI does not grade the example shortcut in this mode.</p>
+      <summary>What the next shift can verify</summary>
+      <p>At {evaluationTime.slice(11,16)} UTC the shop reported {evidence.coverage.find(scope => scope.resource === 'shipments')?.status} shipment coverage.</p>
+      <p>{!balance ? 'Keep the balance unknown. Resolve the evidence gap before promising a count.' :
+        'The shift should follow up on ' + balance.remaining + ' open lamps with packing.'}</p>
+      <p>Both messages describe the same carton. Compare the source revisions, then reverse the arrivals above. The shortcut follows the last arrival. The kit checks coverage and revision time.</p>
     </details>
   </article>;
 }
