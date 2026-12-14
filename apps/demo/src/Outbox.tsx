@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ComponentProps } from 'react';
 import { actionLabels, replyForBalance, PilotSheet, type SupportAction } from './CommerceCase.tsx';
+import { DispatchBench } from './DispatchBench.tsx';
 import { SourceLink, SourceTrace } from './components.tsx';
 import { evaluationTime } from './carton.ts';
 import { counterPlan, latest, stockCapture } from './StockProbe.tsx';
@@ -81,6 +82,7 @@ function NoticeTrace({ row, orders, policy, call, change }: {
       {orders.map(item => <a key={item.orderId} aria-current={item === row ? 'true' : undefined}
         href={batchHref(policy, item, call)}>{item.customer}</a>)}
     </div>
+    {row === orders[0] && <DispatchBench pickup={call.pickup}/>}
     <div className="trace-columns">
       <div className="trace-summary">
         <h3>{policy ? policies[policy] + (release ? ' → Send' : ' → Hold') : 'Draft awaiting a decision'}</h3>

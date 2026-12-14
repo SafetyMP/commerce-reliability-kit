@@ -19,6 +19,8 @@ const hook = registerHooks({ load(url, context, nextLoad) {
   }
   return nextLoad(url, context);
 } });
+const { testPickup, testCompletion } = await import('../src/dispatchChecks.ts');
+const { evaluate } = await import('../../../packages/core/index.ts');
 const { captures, replay } = await import('../src/StockProbe.tsx');
 const { App } = await import('../src/App.tsx');
 const { EvidencePanel, MetricFacts, ResultStrip, StatusBadge } = await import('../src/components.tsx');
@@ -29,7 +31,7 @@ test('the first visit asks for a real service decision before revealing the outb
   for (const word of ['Five tables.', 'You’re Jo', 'Check Mina’s packing slip', 'Mina’s packing slip', 'Shipment page missing', '3 recorded · 2 still open',
     'Close as complete', 'Schedule a callback', 'Ask the packing team', 'Technical evidence', 'No messages are sent']) assert(html.includes(word), word);
   assert.match(html, /id="call-title" tabindex="-1"/);
-  assert.doesNotMatch(html, /Dispatch outbox|to send ·|to hold|Download|Read Jo’s order file/);
+  assert.doesNotMatch(html, /Dispatch outbox|to send ·|to hold|Test the commerce rules|Download|Read Jo’s order file/);
 });
 
 test('the support desk establishes the café and the merchant before revealing the order or a solution', () => {
@@ -143,5 +145,46 @@ test('pickup timing, inventory and prior promises govern the opening, independen
     assert.equal(unknown.tables, null);
     assert.equal(unknown.webFilled, null);
     assert.equal(counterPlan(cap, true, true).tables, 3);
+  }
+});
+
+test('the technical pickup bench uses the case allocation and matches Node inventory at each stock level', async () => {
+  const {counterPlan} = await import('../src/StockProbe.tsx');
+  const original = structuredClone(captures);
+  for (const cap of [3,5,6] as const) for (const shelf of [true,false]) for (const late of [true,false]) {
+    for (let sellable = 0; sellable <= 12; sellable++) {
+      const {capture, check, plan} = testPickup({cap, shelf, late, sellable});
+      const {evidence, evaluationTime} = capture.fixture;
+      const report = evaluate(evidence as import('../../../packages/core/types.ts').Evidence, {evaluationTime});
+      assert.deepEqual(check, report.checks.find(row => row.id === check.id));
+      if (sellable === 8 || shelf) assert.deepEqual(plan, counterPlan(cap, shelf, late));
+      if (shelf) {
+        assert.equal(check.status, 'INCONCLUSIVE');
+        assert.equal(plan.webFilled, null);
+        assert.equal(plan.loaners, late ? 0 : null);
+      } else {
+        assert.equal(plan.counterFilled! + plan.webFilled! + plan.idle!, sellable);
+        assert.equal(plan.webFilled! + plan.unfilled!, cap);
+        assert.equal(plan.loaners, late ? 0 : Math.min(2,plan.idle!));
+        assert.equal(check.status === 'PASS', cap === Math.max(0, sellable-2));
+      }
+    }
+  }
+  const six = testPickup({sellable:8, cap:6, shelf:false, late:false});
+  assert.equal(six.check.status, 'PASS');
+  assert.equal(six.plan.unfilled, 1);
+  assert.deepEqual(captures, original);
+});
+
+test('all completion claims and page states agree with the Node assertion and exit code', () => {
+  for (const mode of ['faulty','corrected','missing','both'] as const) for (const partial of [false,true]) {
+    const result = testCompletion(mode, partial);
+    const report = evaluate(result.scenario, {mode:'assert', observed:result.observed});
+    const expected = report.integrationAssertions[0]!;
+    assert.deepEqual(result.check, report.checks.find(row => row.id === result.check.id));
+    assert.equal(result.status, expected.status);
+    assert.equal(result.reason, expected.reason);
+    assert.equal(result.exit, report.summary.exitCode);
+    assert.equal(result.exit, partial || mode === 'missing' || mode === 'both' ? 2 : mode === 'faulty' ? 1 : 0);
   }
 });
