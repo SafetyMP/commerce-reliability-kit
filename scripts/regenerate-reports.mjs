@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { evaluate, renderHTML, renderJUnit } from '../packages/core/index.ts';
 
 for (const [directory, path, options] of [
-  ['partial-shipment', 'scenarios/partial-shipment.json', {
+  ['partial-shipment', 'examples/scenarios/partial-shipment.json', {
     mode: 'demo', reproductionCommand: 'node --experimental-strip-types packages/cli/index.ts demo partial-shipment'
   }],
   ['inventory', 'examples/capture.json', {

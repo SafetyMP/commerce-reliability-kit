@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 def time(hm): return f'2026-10-28T{hm}:00Z'
 def base(name, template, purpose, assumption, limit):
-    s = json.loads((ROOT / f'scenarios/{template}.json').read_text())
+    s = json.loads((ROOT / f'examples/scenarios/{template}.json').read_text())
     s.update(id=name, purpose=purpose, initialConditions=purpose, assertions=[])
     s.pop('integrationAssertions', None)
     s['evidence']['outcomes'] = []
@@ -25,7 +25,7 @@ def save(s):
     for c in s['evidence']['coverage']:
         c['captureInterval'] = dict(version='1.0.0', start=c['observedAt'], end=c['observedAt'])
     finding(s, 'observation.stale', False)
-    (ROOT / f'scenarios/{s["id"]}.json').write_text(json.dumps(s, indent=2)+'\n')
+    (ROOT / f'examples/scenarios/{s["id"]}.json').write_text(json.dumps(s, indent=2)+'\n')
 def inventory(name, purpose, assumption, limit): return base(name, 'publication-buffer', purpose, assumption, limit)
 def shipment(name, purpose, assumption, limit): return base(name, 'partial-shipment', purpose, assumption, limit)
 def qty(s, source, n):

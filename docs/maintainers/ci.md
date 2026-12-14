@@ -5,8 +5,8 @@ The [Pages workflow](../../.github/workflows/pages.yml) installs both lockfiles,
 For user-owned integration CI, build first and supply actual normalized outcomes:
 
 ```sh
-node dist/examples/run-integration.js corrected scenarios/partial-shipment.json > corrected.jsonl
-node dist/packages/cli/index.js assert scenarios/partial-shipment.json --observed corrected.jsonl --format junit > results.xml
+node dist/examples/run-integration.js corrected examples/scenarios/partial-shipment.json > corrected.jsonl
+node dist/packages/cli/index.js assert examples/scenarios/partial-shipment.json --observed corrected.jsonl --format junit > results.xml
 ```
 
 Collect `results.xml` without masking exit status. Faulty examples exit 1; missing outcomes exit 2 and remain skipped/inconclusive in JUnit. With `--capture`, JUnit includes diagnostic/finding expectations plus behavioral completion; demo integration-status expectations are excluded. Supply bundle outcomes alone or `--observed` with an empty bundle outcomes array. Analyze has no test oracle and zero JUnit testcases; conclusive findings can coexist with exit 0.

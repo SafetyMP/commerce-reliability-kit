@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import { evaluate } from '../packages/core/index.ts';
 import { fixture } from './helpers.ts';
 
-for (const file of readdirSync('scenarios').filter(n => n.endsWith('.json')).sort()) test(`literal corpus oracle and permutation invariant: ${file}`, () => {
+for (const file of readdirSync('examples/scenarios').filter(n => n.endsWith('.json')).sort()) test(`literal corpus oracle and permutation invariant: ${file}`, () => {
   const s = fixture(file.slice(0, -5)), r = evaluate(s);
   assert.equal(r.summary.exitCode, 0, JSON.stringify(r.assertions.filter(a => a.status !== 'PASS')));
   assert.ok(s.assumptions.length && s.doesNotEstablish.length && s.provenance.references.length);

@@ -18,7 +18,7 @@ npm run build
 node dist/packages/cli/index.js demo partial-shipment --format handoff
 ```
 
-The [CLI example](scenarios/partial-shipment.json) has ten units on order. Two messages describe the same four-unit shipment, leaving six open. The example succeeds because it reproduces a known error. Use [`assert` with your connector’s output](docs/guides/cli-guide.md#three-workflows) to test your own integration.
+The [CLI example](examples/scenarios/partial-shipment.json) has ten units on order. Two messages describe the same four-unit shipment, leaving six open. The example succeeds because it reproduces a known error. Use [`assert` with your connector’s output](docs/guides/cli-guide.md#three-workflows) to test your own integration.
 
 ## Follow a record through the code
 

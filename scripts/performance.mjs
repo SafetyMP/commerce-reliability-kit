@@ -12,7 +12,7 @@ if (!process.argv.includes('--worker')) {
 }
 const { evaluate } = await import('../dist/packages/core/index.js');
 const start = performance.now();
-const scenario = JSON.parse(readFileSync(new URL('../scenarios/partial-shipment.json',import.meta.url),'utf8'));
+const scenario = JSON.parse(readFileSync(new URL('../examples/scenarios/partial-shipment.json',import.meta.url),'utf8'));
 const e = scenario.evidence;
 const order = e.observations[0], shipment = e.observations[1];
 e.observations = []; e.outcomes = [];

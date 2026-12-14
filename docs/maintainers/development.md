@@ -14,13 +14,13 @@ npm test
 npm run build
 npm --prefix apps/demo test
 npm --prefix apps/demo run build
-node --experimental-strip-types --test acceptance/contract.test.mjs
-node --experimental-strip-types acceptance/frontend-gate.mjs
+node --experimental-strip-types --test tests/acceptance/contract.test.mjs
+node --experimental-strip-types tests/acceptance/frontend-gate.mjs
 node --test scripts/publication-check.test.mjs
 node scripts/publication-check.mjs --check
 ```
 
-There is no lint command configured. `node acceptance/run-tests.mjs` combines product and portable contract checks. `node acceptance/frontend-check.mjs` combines demo gate, typecheck, tests, and build. Neither requires a host-specific launcher. Dependency installation is separate from tests.
+There is no lint command configured. `node tests/acceptance/run-tests.mjs` combines product and portable contract checks. `node tests/acceptance/frontend-check.mjs` combines demo gate, typecheck, tests, and build. Neither requires a host-specific launcher. Dependency installation is separate from tests.
 
 For dependencies without executable shims, equivalent demo commands are:
 

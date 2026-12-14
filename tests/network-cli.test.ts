@@ -26,7 +26,7 @@ test('every CLI workflow and every report format completes with runtime networki
     assert.equal(compared.status, 0); assert.deepEqual(JSON.parse(compared.stdout).changes, []);
     const outcomes = join(dir, 'outcomes.json'); writeFileSync(outcomes, JSON.stringify([{ id: 'external', sourceId: 'shop', orderId: 'A', completed: false }]));
     const capture = join(dir, 'external.json'); writeFileSync(capture, JSON.stringify({ ...fixture('partial-shipment').evidence, outcomes: [] }));
-    assert.equal(cli('assert', 'scenarios/partial-shipment.json', '--capture', capture, '--observed', outcomes, '--format', 'junit').status, 0);
+    assert.equal(cli('assert', 'examples/scenarios/partial-shipment.json', '--capture', capture, '--observed', outcomes, '--format', 'junit').status, 0);
     for (const format of ['json', 'html', 'junit']) assert.equal(cli('demo', 'missing-order', '--format', format).status, 0);
     assert.doesNotMatch(readFileSync(join(out, 'report.html'), 'utf8'), /<script|<link|<img|<iframe/);
     assert.equal(cli('compare', join(out, 'report.json'), stream).status, 3);

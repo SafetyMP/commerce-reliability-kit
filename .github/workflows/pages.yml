@@ -44,12 +44,12 @@ jobs:
         run: |
           npm run check
           npm test
-          node --experimental-strip-types --test acceptance/contract.test.mjs
+          node --experimental-strip-types --test tests/acceptance/contract.test.mjs
           npm run build
       - name: Check demo
         run: |
           npm --prefix apps/demo test
-          node --experimental-strip-types acceptance/frontend-gate.mjs
+          node --experimental-strip-types tests/acceptance/frontend-gate.mjs
       # No lint script is configured in either package.
       - name: Check public repository files
         run: |

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { scenarios, evaluateScenario } from '../apps/demo/src/evaluator.ts';
+import { scenarios, evaluateScenario } from '../../apps/demo/src/evaluator.ts';
 const ids = ['partial-shipment','normal-delay','missing-order','inventory-buffer','stale-evidence','duplicate-shipment'];
 assert.deepEqual(scenarios.map(s=>s.id).sort(), [...ids].sort());
 const faulty = evaluateScenario('partial-shipment','faulty');

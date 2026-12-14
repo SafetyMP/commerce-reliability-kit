@@ -201,7 +201,11 @@ test('developer traces expose the selected check, project implementation and mat
   };
   const repository = 'https://github.com/SafetyMP/commerce-reliability-kit';
   try {
-    assert.doesNotMatch(visit('#case?reply=confirm&policy=check'), /Developer trace|evaluateDraft/);
+    for (const hash of ['', '#case?reply=confirm&policy=check', '#case?reply=confirm&policy=check&reach=now&listing=3', '#support']) {
+      const html = visit(hash);
+      assert.doesNotMatch(html, /Developer trace|evaluateDraft/, hash);
+      assert(!html.includes(repository + '/blob/main/'), hash);
+    }
     for (const [hash, expected, paths] of [
       ['#case?trace=DEMO-1042', 'PASS · partial_fulfillment', ['apps/demo/src/outbox.ts', 'packages/core/context.ts', 'packages/core/notice.ts', 'packages/core/rules.ts', 'apps/demo/tests/outbox.test.ts', 'tests/fulfillment.test.ts']],
       ['#case?trace=DEMO-1042&page=missing', 'INCONCLUSIVE · incomplete_coverage', ['packages/core/notice.ts']],

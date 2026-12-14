@@ -8,7 +8,7 @@ test('compiled library and CLI work inside consumer node_modules without TS stri
   const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'commerce-build-'))), root = process.cwd();
   try {
     const build = join(scratch, 'build'); mkdirSync(build);
-    for (const file of ['packages','examples','schemas','scenarios','scripts','tsconfig.json','tsconfig.build.json','package.json']) cpSync(join(root,file),join(build,file),{ recursive: true });
+    for (const file of ['packages','examples','scripts','tsconfig.json','package.json']) cpSync(join(root,file),join(build,file),{ recursive: true });
     symlinkSync(realpathSync('node_modules'),join(build,'node_modules'));
     const built = spawnSync(process.execPath,['scripts/build.mjs'],{cwd:build,encoding:'utf8',timeout:30000}); assert.equal(built.status,0,built.stdout+built.stderr);
     const consumer = join(scratch,'consumer'), modules = join(consumer,'node_modules'), pkg = join(modules,'commerce-reliability-kit'); mkdirSync(pkg,{recursive:true});

@@ -1,6 +1,6 @@
 # Architecture
 
-The Node toolkit lives in `packages/`: core validation, rules, assertions, explicit clock and evidence context; normalized capture importers; report rendering/comparison; and the CLI. Versioned contracts live in `schemas/`, 24 synthetic scenarios in `scenarios/`, and computed integration examples in `examples/`. The build emits JavaScript and portable contracts to root `dist/`. See the [CLI guide](../guides/cli-guide.md) and [import contract](../guides/IMPORTS.md).
+The Node toolkit lives in `packages/`: core validation, rules, assertions, explicit clock and evidence context; normalized capture importers; report rendering/comparison; and the CLI. Versioned contracts live in `packages/schemas/`. The `examples/` directory groups integration code, 24 synthetic scenarios and capture profiles. The build mirrors `packages/schemas/` and `examples/scenarios/` under `dist/` alongside the compiled JavaScript. See the [CLI guide](../guides/cli-guide.md) and [import contract](../guides/IMPORTS.md).
 
 The core separates supported diagnostics/findings from scenario assertions and behavioral integration assertions. Explicit evaluation time, account-qualified mappings, declared coverage, point captures, and policy determine sufficiency. Missing prerequisites produce uncertainty, not invented stock or proof of absence. Evidence/scenario/report schemas are 1.1.0, rules 1.1.1, tool 0.1.0; outcome/mapping/policy contracts remain 1.0.0.
 

@@ -1,6 +1,6 @@
 # Normalized capture imports
 
-All accepted identifiers, units, status meanings and coverage declarations are supplied by the caller. This is not a vendor export mapper. Start from examples/capture.json, examples/capture.jsonl, examples/capture.csv and profiles/inventory.json. The JSON example is exactly a normalized evidence envelope. JSONL has one normalized observation object per nonempty line; CSV has one observation per row.
+All accepted identifiers, units, status meanings and coverage declarations are supplied by the caller. This is not a vendor export mapper. Start from examples/capture.json, examples/capture.jsonl, examples/capture.csv and examples/profiles/inventory.json. The JSON example is exactly a normalized evidence envelope. JSONL has one normalized observation object per nonempty line; CSV has one observation per row.
 
 For JSONL/CSV, --profile points to a complete evidence envelope whose observations array is empty. It supplies schemaVersion, sources, coverage, mappings, outcomes and policy. For JSON input, an optional profile replaces only its policy; capture sources/mappings/coverage remain unchanged. Analyze evaluation time is supplied with --at; assertion mode uses the scenario evaluation time. No importer asserts independently verified completeness.
 

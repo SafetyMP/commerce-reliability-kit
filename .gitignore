@@ -30,7 +30,7 @@ coverage/
 /*-capture.json
 /results.xml
 # Local harness launcher and instructions remain on disk.
-/acceptance/node-check.py
+node-check.py
 /AGENTS.md
 # Public documentation is explicitly selected; run requests, receipts, and reviews stay local.
 /docs/*

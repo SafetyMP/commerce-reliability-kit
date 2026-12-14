@@ -80,7 +80,7 @@ export function main(args: string[]): number {
   let input: unknown;
   if (command === 'demo') {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(target)) throw new Error('Invalid demo name');
-    input = readJSON(fileURLToPath(new URL(`../../scenarios/${target}.json`, import.meta.url)));
+    input = readJSON(fileURLToPath(new URL(`../../examples/scenarios/${target}.json`, import.meta.url)));
   } else if (command === 'analyze' || (command === 'validate' && (options.has('--profile') || /\.(csv|jsonl)$/.test(target)))) {
     input = importCapture(pathArg(target), options.has('--profile') ? pathArg(options.get('--profile')!) : undefined);
   } else input = readJSON(pathArg(target));

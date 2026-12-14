@@ -14,12 +14,12 @@ const orderScenario = (): Scenario => JSON.parse(readFileSync('examples/order-de
 const cli = (...args: string[]) => spawnSync(process.execPath, ['--experimental-strip-types', 'packages/cli/index.ts', ...args], { encoding: 'utf8', timeout: 15000 });
 
 test('public snapshots explicitly declare point intervals; import paths preserve them', () => {
-  for (const name of readdirSync('scenarios')) {
+  for (const name of readdirSync('examples/scenarios')) {
     const s = fixture(name.slice(0, -5));
     for (const c of s.evidence.coverage) assert.deepEqual(c.captureInterval, { version: '1.0.0', start: c.observedAt, end: c.observedAt });
   }
   const json = importCapture('examples/capture.json');
-  for (const extension of ['jsonl', 'csv']) assert.deepEqual(importCapture(`examples/capture.${extension}`, 'profiles/inventory.json').coverage, json.coverage);
+  for (const extension of ['jsonl', 'csv']) assert.deepEqual(importCapture(`examples/capture.${extension}`, 'examples/profiles/inventory.json').coverage, json.coverage);
 });
 
 test('interval version, syntax, reversed boundaries and observation containment are validated', () => {
@@ -84,7 +84,7 @@ test('unknown and non-atomic historical intervals cannot supply persistence', ()
 
 for (const kind of ['inventory', 'order'] as const) test(`library and CLI: external ${kind} fails then passes unchanged positive expectations`, () => {
   const s = kind === 'inventory' ? fixture('publication-buffer') : orderScenario();
-  const path = kind === 'inventory' ? 'scenarios/publication-buffer.json' : 'examples/order-delivery.scenario.json';
+  const path = kind === 'inventory' ? 'examples/scenarios/publication-buffer.json' : 'examples/order-delivery.scenario.json';
   const capture = kind === 'inventory' ? inventoryCapture : orderCapture;
   const original = JSON.stringify(s), bad = capture(s.evidence, false), good = capture(s.evidence, true);
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'commerce-contracts-')));
@@ -123,13 +123,13 @@ test('external assertion streams use supplied profile coverage without fixture f
     const evidence = inventoryCapture(s.evidence, false);
     writeFileSync(profile, JSON.stringify({ ...evidence, observations: [] }));
     writeFileSync(stream, evidence.observations.map(o => JSON.stringify(o)).join('\n'));
-    assert.equal(cli('assert', 'scenarios/publication-buffer.json', '--capture', stream, '--profile', profile).status, 1);
+    assert.equal(cli('assert', 'examples/scenarios/publication-buffer.json', '--capture', stream, '--profile', profile).status, 1);
     writeFileSync(stream, inventoryCapture(s.evidence, true).observations.map(o => JSON.stringify(o)).join('\n'));
-    assert.equal(cli('assert', 'scenarios/publication-buffer.json', '--capture', stream, '--profile', profile).status, 0);
+    assert.equal(cli('assert', 'examples/scenarios/publication-buffer.json', '--capture', stream, '--profile', profile).status, 0);
     writeFileSync(profile, JSON.stringify({ ...evidence, observations: [], coverage: [] }));
-    assert.equal(cli('assert', 'scenarios/publication-buffer.json', '--capture', stream, '--profile', profile).status, 3);
+    assert.equal(cli('assert', 'examples/scenarios/publication-buffer.json', '--capture', stream, '--profile', profile).status, 3);
     writeFileSync(stream, '');
-    assert.equal(cli('assert', 'scenarios/publication-buffer.json', '--capture', stream, '--profile', profile).status, 2);
+    assert.equal(cli('assert', 'examples/scenarios/publication-buffer.json', '--capture', stream, '--profile', profile).status, 2);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -158,7 +158,7 @@ test('external fulfillment retains 1/0/2 exits and excludes demo integration-sta
       assert.ok(!r.assertions.some(a => a.id === 'faulty-outcome-detected'));
       assert.ok(r.assertions.some(a => a.id === 'partial-line-quantities' && a.status === 'PASS'));
       writeFileSync(observed, outcomes.map(o => JSON.stringify(o)).join('\n'));
-      assert.equal(cli('assert', 'scenarios/partial-shipment.json', '--capture', file, '--observed', observed).status, code);
+      assert.equal(cli('assert', 'examples/scenarios/partial-shipment.json', '--capture', file, '--observed', observed).status, code);
     }
     capture.coverage.find(c => c.resource === 'shipments')!.status = 'partial';
     const r = evaluate(s, { mode: 'assert', observedEvidence: capture, observed: correctedIntegration(capture) });
@@ -176,8 +176,8 @@ test('bundle outcomes are used explicitly; separate outcomes require an empty bu
   try {
     const file = join(dir, 'capture.json'), observed = join(dir, 'outcomes.json');
     writeFileSync(file, JSON.stringify(capture)); writeFileSync(observed, '[]');
-    assert.equal(cli('assert', 'scenarios/partial-shipment.json', '--capture', file).status, 0);
-    assert.equal(cli('assert', 'scenarios/partial-shipment.json', '--capture', file, '--observed', observed).status, 3);
+    assert.equal(cli('assert', 'examples/scenarios/partial-shipment.json', '--capture', file).status, 0);
+    assert.equal(cli('assert', 'examples/scenarios/partial-shipment.json', '--capture', file, '--observed', observed).status, 3);
   } finally { rmSync(dir, { recursive: true, force: true }); }
   assert.equal(evaluate(s, { mode: 'assert' }).summary.exitCode, 2); // No fixture outcomes default.
   assert.equal(evaluate(s, { mode: 'assert', observed: correctedIntegration(s.evidence) }).summary.exitCode, 0);

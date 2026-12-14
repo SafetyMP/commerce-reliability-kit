@@ -9,7 +9,7 @@
 | Test a connector against a known scenario | [CLI and library](guides/cli-guide.md) | [Faulty and corrected runs](../examples/run-integration.ts) |
 | Evaluate collected records | [Import formats and coverage](guides/IMPORTS.md) | [Capture integration](../examples/run-capture-integration.ts) |
 | Check a draft notice against an evaluated order | [Shipment notice API](guides/cli-guide.md#shipment-notice-api) | [Outbox tests](../apps/demo/tests/outbox.test.ts) |
-| Turn an incident into a regression | [Scenario authoring](guides/SCENARIO-AUTHORING.md) | [Partial shipment](../scenarios/partial-shipment.json) |
+| Turn an incident into a regression | [Scenario authoring](guides/SCENARIO-AUTHORING.md) | [Partial shipment](../examples/scenarios/partial-shipment.json) |
 
 ## Technical reference
 

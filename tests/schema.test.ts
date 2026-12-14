@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import { evaluate, validateEvidence, validateReport, validateScenario } from '../packages/core/index.ts';
 import { fixture } from './helpers.ts';
 test('every public fixture and generated report satisfies portable schemas', () => {
-  for (const file of readdirSync('scenarios').filter(n => n.endsWith('.json'))) {
+  for (const file of readdirSync('examples/scenarios').filter(n => n.endsWith('.json'))) {
     const s = fixture(file.slice(0, -5)); validateScenario(s); validateReport(evaluate(s));
   }
 });
