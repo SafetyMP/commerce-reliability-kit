@@ -12,7 +12,7 @@ def base(name, template, purpose, assumption, limit):
     s['evidence']['outcomes'] = []
     s['assumptions'].append(assumption)
     s['doesNotEstablish'].append(limit)
-    s['provenance']['references'].append('docs/EXPANDED-ORACLES.md')
+    s['provenance']['references'].append('docs/reference/EXPANDED-ORACLES.md')
     return s
 def diagnostic(s, status, reason, details=None, check=None):
     check = check or ('inventory.available:inventory-map' if 'inventory.available' in s['requiredCapabilities'] else 'fulfillment.quantities:shop/A')

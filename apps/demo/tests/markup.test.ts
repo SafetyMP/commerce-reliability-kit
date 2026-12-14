@@ -24,8 +24,23 @@ const { App } = await import('../src/App.tsx');
 const { EvidencePanel, MetricFacts, ResultStrip, StatusBadge } = await import('../src/components.tsx');
 hook.deregister();
 
-test('a new visit establishes the café and the merchant before revealing the order or a solution', () => {
+test('a merchant can see the decision, three policies and four drafts before learning the outcome', () => {
   const html = renderToStaticMarkup(createElement(App));
+  for (const word of ['Can we send the', 'You run this lighting shop', 'Check each order', 'Send all',
+    'Hold all', 'Dispatch outbox', 'Mina’s Café', 'Oak House', 'Studio West', 'Linden Books', 'No emails go out']) assert(html.includes(word));
+  assert.equal(html.match(/<summary>/g)?.length, 4);
+  assert.doesNotMatch(html, /to send ·|to hold|Download the shift worklist|Read Jo’s order file/);
+});
+
+test('the support desk establishes the café and the merchant before revealing the order or a solution', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  let html: string;
+  try {
+    Object.defineProperty(globalThis, 'window', { configurable:true, value:{location:{hash:'#support'}} });
+    html = renderToStaticMarkup(createElement(App));
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'window', descriptor); else Reflect.deleteProperty(globalThis, 'window');
+  }
   const opening = ['Five tables before the doors open', 'Jo at the service desk', 'first dinner service', 'one shipping notice',
     'Can you promise all five', 'the next order waits', 'Read Jo’s order file', 'How an order moves through North Quay',
     '<h3>Checkout</h3>', '<h3>Packing</h3>', '<h3>Support</h3>', '3 staff-hours'];

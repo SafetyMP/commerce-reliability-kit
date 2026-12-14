@@ -1,5 +1,11 @@
 # Changelog
 
+## Dispatch review · Unreleased, 2026-12-13
+
+- Compare three dispatch policies on four synthetic captures and download each order or the shift worklist.
+- Use [reviewShipmentNotice](../guides/demo-guide.md#check-a-real-integration-offline) to check a complete handoff claim against a single evaluated capture.
+- Find guides and reference material in the [documentation index](../README.md). Updated fixture provenance changes scenario input hashes. See [compatibility](../reference/COMPATIBILITY.md#shipment-notices).
+
 ## Security maintenance — unreleased, 2026-10-29
 
 - Update Ajv from 8.17.1 to 8.18.0 and Vite from 7.2.2 to 7.3.7, including Vite-required esbuild dependencies, to address reported dependency security advisories.
@@ -14,4 +20,4 @@
 - Six-fixture React demo with evidence inspection, policy controls, comparison, bounded session history, and local JSON/HTML downloads.
 - Public contribution/security/support guidance, Pages workflow, hash navigation, static metadata, and publication inventory checks.
 
-No release tag, registry publication, provider validation, or production certification is implied. See [compatibility](docs/COMPATIBILITY.md) for version boundaries.
+No release tag, registry publication, provider validation, or production certification is implied. See [compatibility](../reference/COMPATIBILITY.md) for version boundaries.

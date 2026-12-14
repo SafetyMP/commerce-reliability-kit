@@ -17,9 +17,7 @@
     "kind": "synthetic",
     "license": "Apache-2.0",
     "references": [
-      "docs/DESIGN-GATE.md",
-      "docs/ORACLE-REVIEW.md",
-      "docs/SOURCES.md"
+      "docs/reference/SOURCES.md"
     ]
   },
   "doesNotEstablish": [

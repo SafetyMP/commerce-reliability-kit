@@ -1,6 +1,50 @@
-# Five tables before the doors open
+# Check the dispatch outbox
 
-You’re Jo at North Quay Lighting. Mina’s café opens at six, and she needs a lamp for each of five tables. The shop sent one shipping notice. Can Mina rely on that notice, or should she arrange a pickup while there’s time? [Open the fictional case](https://safetymp.github.io/commerce-reliability-kit/#case).
+[Open North Quay Lighting](https://safetymp.github.io/commerce-reliability-kit/). The shop drafts an “all shipped” email when it sees a carton scan. Four drafts are waiting. One customer needs time to collect any missing lamps before opening her café. As the operations lead, decide how to release updates without sending people the wrong information.
+
+| Choice | Emails proposed | Business consequence in this simulation |
+| --- | --- | --- |
+| Send all | 4 | Two orders have outstanding lamps. A third lacks enough evidence to support its promise. |
+| Hold all | 0 | Oak House waits even though the shop recorded its entire order at handoff. |
+| Check each order | 1 | Oak House gets its update. Two orders go to fulfillment and one needs another shipment page. |
+
+Open each row and compare the revised count, duplicate, canceled handoff and missing page. The icons show the order size and fill in as the shop can account for each lamp. When the result is **Unknown**, no exact balance can be quoted. Download the worklist to see a next step for each team, including the records behind any unsupported promises.
+
+All four orders are fictional. No message is sent. These outcomes establish behavior on the supplied inputs alone. For a pilot, compare both rules on the same historical drafts, independently confirm the final handoffs and track incorrect notices, unnecessary delays and staff time per reviewed order. Count missing records separately.
+
+## When the kit fits
+
+- A merchant with one authoritative order system can start with its own remaining quantity. [Saleor’s order model](https://github.com/saleor/saleor/blob/main/saleor/order/models.py) computes unfulfilled quantity by line.
+- When the bottleneck is collection, investigate an extraction tool. The [Airbyte Shopify connector](https://github.com/airbytehq/airbyte/blob/master/docs/integrations/sources/shopify.md) has a setting for including closed fulfillment orders. Establish coverage before evaluating absence.
+- Teams with [Great Expectations](https://github.com/fivetran/great_expectations) can write their own data-quality tests. The kit packages a narrower test for the handoff claim, including revisions, duplicate messages, reversals and unresolved records. Use it when operations and engineering need to reproduce the same disputed notice offline.
+
+## Check a real integration offline
+
+After the [build](../../README.md#quick-start), expand Mina’s row and download its JSON capture to the repository root. Run the command there.
+
+```sh
+node dist/packages/cli/index.js analyze DEMO-1042-capture.json --at 2026-10-28T10:15:00Z --format handoff
+```
+
+Expect three lamps recorded and two open. For a programmatic check run the following with `node --input-type=module` from that directory.
+
+```js
+import { readFileSync } from 'node:fs';
+import { evaluate, reviewShipmentNotice } from './dist/packages/core/index.js';
+
+const evidence = JSON.parse(readFileSync('DEMO-1042-capture.json', 'utf8'));
+const report = evaluate(evidence, { evaluationTime: '2026-10-28T10:15:00Z' });
+const review = reviewShipmentNotice(report.checks, 'shop', 'DEMO-1042');
+console.log(review.decision, review.balance);
+```
+
+Pass checks from **one evaluated capture** with the exact source and order identity. Verify the merchant account, clock, location scope and pagination yourself. The projection accepts a single conclusive, passing order result with a positive obligation, zero surplus and no open lines as `supported`. Partial orders are `open`. Zero obligations or surpluses require separate review as an `exception`. Missing, ambiguous or inconclusive results are `unknown`. Only `supported` backs a complete handoff claim. The other outcomes all count as unsupported, including unknowns. Delivery to a customer requires other evidence.
+
+For another store, prepare a [normalized capture](IMPORTS.md) locally and substitute its own evaluation time and identifiers. Compare draft emails from the connector against the result. Keep private records out of the demo and public bug reports.
+
+## Five tables before the doors open
+
+You’re Jo at North Quay Lighting. Mina’s café opens at six, and she needs a lamp for each of five tables. The shop sent one shipping notice. Can Mina rely on that notice, or should she arrange a pickup while there’s time? [Open the fictional case](https://safetymp.github.io/commerce-reliability-kit/#support).
 
 North Quay sells lamps online and at a pickup counter. One crew packs orders for both. Expand **How the merchant works today** to follow an order from checkout to the packing bench and Jo’s service desk. A customer sees one notice for a carton while the shop may send several cartons for one order. The shift example counts staff time spent tracing inquiries across the desk and packing bench. The records and costs are synthetic.
 
@@ -28,7 +72,7 @@ Choose **What would you fund?** to assign a next step to operations or engineeri
 | Void the handoff | The later void references the same carton, line and quantity. All five are open again. |
 | Shipment page missing | Another handoff might be missing. Collect the complete shipment snapshot before quoting a balance. |
 
-The [replay](../apps/demo/src/carton.ts) runs the same [fulfillment rule](../packages/core/rules.ts) used by the CLI. Every capture is synthetic. The shop declares coverage for a single point in time. The example connector uses the last arrival for one carton. It makes no claim about any provider.
+The [replay](../../apps/demo/src/carton.ts) runs the same [fulfillment rule](../../packages/core/rules.ts) used by the CLI. Every capture is synthetic. The shop declares coverage for a single point in time. The example connector uses the last arrival for one carton. It makes no claim about any provider.
 
 Expand **Run the same capture through the CLI**. Download the JSON and run the displayed command from a built checkout. Exit 0 means the kit could evaluate the capture. A tied conflict or missing page exits 2. The CLI’s analyze mode reports what the source supports. It does not validate a connector’s reply.
 
@@ -40,4 +84,4 @@ The technical workspace carries the order packet, reply, loaner record and listi
 
 The technical bookmark preserves those selections, the active stage and the saved comparison run. Worksheet edits and the funding choice last for the visit. The former scenario-library, workbench, report and comparison bookmarks resolve to this compact workspace.
 
-[Shopify inventory definitions](https://help.shopify.com/en/manual/products/inventory/fundamentals/inventory-states) · [Local development](maintainers/development.md) · [Architecture](architecture.md)
+[Shopify inventory definitions](https://help.shopify.com/en/manual/products/inventory/fundamentals/inventory-states) · [Local development](../maintainers/development.md) · [Architecture](../reference/architecture.md)
