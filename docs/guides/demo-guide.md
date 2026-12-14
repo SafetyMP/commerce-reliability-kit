@@ -16,9 +16,9 @@ The shop drafts an “all shipped” email on the first carton scan. Compare eac
 
 Open each row and compare the revised count, duplicate, canceled handoff and missing page. The icons show the order size and fill in as the shop can account for each lamp. When the result is **Unknown**, no exact balance can be quoted. Check Mina’s next step and expand each order to see who can act. Compare closing her ticket with asking packing to investigate while her email is on hold.
 
-Choose **Compare manual review and a pilot**. With the starting assumptions, 10 minutes saved per case puts the pilot $960 below break-even in its first year. At 15 minutes it comes out $960 ahead. Adjust time, volume, hourly cost or project cost under **Assumptions and calculation**. Choose whether to stay manual, test a connector or trial the report and review the next action.
+Choose **Compare manual review and a pilot**. Start by letting packing record the corrected count and callback owner in the shop’s existing software. Enter only the extra time a shared report would save over that simpler handoff. With the starting assumptions, 10 minutes saved per case puts the pilot $960 below break-even in its first year. At 15 minutes it comes out $960 ahead. Adjust time, volume, hourly cost or project cost under **Assumptions and calculation**. Choose whether to stay manual, test a connector or trial the report and review the next action.
 
-All four orders are fictional. No message is sent. These outcomes establish behavior on the supplied inputs alone. For a pilot, compare both rules on the same historical drafts, independently confirm the final handoffs and track incorrect notices, unnecessary delays and staff time per reviewed order. Count missing records separately.
+All four orders are fictional. No message is sent. These outcomes establish behavior on the supplied inputs alone. Before a pilot, replay the same drafts under each policy and independently confirm the final handoffs. Then have the operations manager compare similar orders for four weeks under the ticket change and shared report. Track incorrect notices, unnecessary delays, missed callbacks and staff minutes per reviewed order. Count missing records separately. If the ticket change performs as well at lower cost, keep it.
 
 ## Inspect order evidence
 

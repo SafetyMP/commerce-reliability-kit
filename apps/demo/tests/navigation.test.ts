@@ -118,6 +118,9 @@ test('dispatch policy bookmarks restore the decision, consequences and next owne
       assert(html.includes(summary));
       assert.equal(html.match(/class="diagnosis caution"/g)?.length ?? 0, risks);
       assert(html.includes('Mina’s next step'));
+      assert(html.includes('beyond that simpler handoff'));
+      assert(html.includes('wrong notices, avoidable delays, missed callbacks'));
+      assert(html.includes('href="https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/commerce.md" target="_blank" rel="noopener noreferrer"'));
       assert(html.includes('What would you fund?'));
       assert.equal(html.match(/>Inspect order evidence</g)?.length, 4);
       assert.doesNotMatch(html, /download=|href="data:/);
@@ -146,9 +149,13 @@ test('dispatch evidence keeps all four orders on screen and earlier exercises li
     assert.match(trace, /DEMO-1052 · Missing shipment page/);
     assert.match(trace, /After checking revisions and coverage/);
     assert.match(trace, /Balance unknown/);
+    const held = visit('#case?policy=check&reply=close');
+    assert.match(held, /0 unsupported notices/);
+    assert.match(held, /Nobody is assigned to call Mina/);
     const missing = visit('#case?policy=check&reply=confirm&trace=DEMO-1042&page=missing');
     assert.match(missing, /Technical · Evidence for Mina’s Café/);
     assert.match(missing, /Remove a shipment page/);
+    assert.match(missing, /Jo needs to call Mina/);
     assert.match(missing, /Packing must match a complete handoff record/);
     assert.doesNotMatch(missing, /2 units still open|2 lamps awaiting handoff/);
     for (const hash of ['', '#case?reply=confirm&policy=all', '#support', '#replay', '#technical', '#case?packet=corrected&response=close']) {

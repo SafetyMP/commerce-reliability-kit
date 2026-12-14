@@ -2,7 +2,9 @@
 
 [Answer Mina’s call](https://safetymp.github.io/commerce-reliability-kit/) · [Documentation](docs/README.md) · [Contribute](.github/CONTRIBUTING.md)
 
-**Will Mina have time to collect two lamps?** Her café opens at six. The shop recorded one carton, then changed its count from five to three. Choose what Jo tells her, check the other customers’ notices and compare manual review with a pilot. The simulation uses synthetic orders.
+**Who calls Mina before pickup closes?** A carton scan triggers a shipping email. Packing corrects five lamps to three. Mina needs one for each table when her café opens at six. As Jo, decide what to tell her. Then review four fictional orders and see which customers would get a false promise or wait unnecessarily.
+
+[SafetyMP · The price of an early promise](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/commerce.md) traces the decision from a disputed shipment to a shop-wide test. Could recording the count and callback owner in the existing ticket work as well as a shared report?
 
 [![Mina’s packing slip, the corrected count and three ways to respond](docs/assets/dispatch.jpg)](https://safetymp.github.io/commerce-reliability-kit/#case)
 

@@ -192,6 +192,7 @@ body:has(.shop-page) :is(nav, .shop, aside, footer) :focus-visible { outline-col
 .outbox-pilot .support-actions button { flex: 1 1 auto; min-height: 44px; }
 .outbox-pilot .pilot-sheet :focus-visible { outline-color: #8d440c; }
 .outbox h2[tabindex="-1"] { scroll-margin-top: 18px; outline: 0; }
+.shop .case-story { color: #ffcf80; font-size: .94rem; }
 .shop .technical-open { margin-top: 14px; display: inline-block; color: #ffcf80; }
 @media (max-width:790px) {
   .outbox { row-gap: 28px; }

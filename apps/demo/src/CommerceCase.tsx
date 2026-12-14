@@ -270,12 +270,12 @@ export function PilotSheet({values, onValues, investment, onInvestment}: Pick<Pr
           <button key={option} type="button" className={investment === option ? 'primary' : 'secondary'} aria-pressed={investment === option} onClick={() => onInvestment(option)}>{option}</button>)}
       </div>
       {investment && <p role="status">{investment === 'Keep manual review'
-        ? 'Jo keeps the queue. Time repeat contacts to establish the baseline.'
+        ? 'Keep the count and callback owner on the existing ticket. If that prevents the same mistakes with less effort, keep the simpler process.'
         : investment === 'Fund a connector test'
-          ? 'Engineering tests partial shipments. Jo still handles the follow-up.'
+          ? 'Ask engineering to replay the correction in both arrival orders. If the balance changes, fix the data before automating notices. Jo still owns the callback.'
           : !result ? 'Complete the worksheet to estimate the pilot’s first-year value.'
-          : result.net < 0 ? 'The pilot falls short at this saving. Check the measured time before funding it.'
-          : 'Trial the report for four weeks. Expand if measured savings cover cost and reopened cases hold steady.'}</p>}
+          : result.net < 0 ? 'The pilot falls short at this saving. Try the ticket change first and measure the time still spent chasing packing.'
+          : 'Trial the report for four weeks. Expand only if the extra time saved covers the cost without more wrong notices, delays or missed callbacks.'}</p>}
     </section>
       </div>
   );

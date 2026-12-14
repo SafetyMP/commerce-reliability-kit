@@ -138,11 +138,11 @@ export function Outbox({ policy, setPolicy, trace, call, setCall, ...pilot }: Pr
     <section className="shop customer-call" aria-labelledby="outbox-title">
       <p className="edition">North Quay Lighting · Service desk</p>
       <h1 id="outbox-title">Five tables.<br/>One shipping notice.</h1>
-      <p className="premise">You’re Jo at the lighting shop. Mina opens her café at six. She needs one lamp for each table and still has time to arrange pickup.</p>
+      <p className="premise">You’re Jo at the lighting shop. A carton scan just triggered an email to Mina. Her café opens at six. She still has time to pick up any missing lamps.</p>
       <button className="jump-slip" type="button" onClick={() => goTo('call-title')}>Check Mina’s packing slip ↓</button>
       <ShopWindow/>
       <blockquote>“Your email says a carton shipped. Can I count on all five tonight?”<cite>Mina · Café owner</cite></blockquote>
-      <p className="call-stakes">Interrupt packing and the next order waits. Close too soon and Mina could lose her chance to collect the rest.</p>
+      <p className="call-stakes">Who follows up on the rest of the order? Interrupt packing and the next order waits. Close the call too soon and Mina could miss pickup.</p>
     </section>
     <section className="manifest" aria-labelledby="call-title">
       <div className="paper ticket-call">
@@ -175,7 +175,7 @@ export function Outbox({ policy, setPolicy, trace, call, setCall, ...pilot }: Pr
       <section className="shop batch" aria-labelledby="batch-title">
         <p className="edition">Next · Operations manager</p>
         <h2 id="batch-title" tabIndex={-1}>Who else is waiting?</h2>
-        <p>The system drafts an “all shipped” email after a carton scan. Four drafts need review, including Mina’s. The kit checks the latest packing records before the shop makes a promise.</p>
+        <p>The shop also drafts an “all shipped” email after the first scan. Four drafts are waiting, including Mina’s. Should you trust the scan, stop the queue or check each order against packing’s latest count?</p>
         <fieldset>
           <legend>What should the shop do?</legend>
           <div className="choices">
@@ -196,7 +196,8 @@ export function Outbox({ policy, setPolicy, trace, call, setCall, ...pilot }: Pr
               <strong>Mina’s next step</strong>
               <p>{policy === 'all' ? 'Stop the unsupported email and have Jo correct the promise.'
                 : !reply ? 'Choose Jo’s reply above to give someone the next action.'
-                : call.reply === 'close' ? 'The email is on hold, but Jo closed the call. Reopen it and give someone the follow-up.'
+                : call.reply === 'close' ? 'The email is on hold. Jo closed the call. Nobody is assigned to call Mina before pickup ends. Reopen the call and assign a callback.'
+                : call.reply === 'confirm' ? reply.work + ' Jo needs to call Mina with the result before pickup closes.'
                 : reply.work}</p>
               {call.missing && <p>The integration owner needs to recover Mina’s missing page before Jo quotes a balance.</p>}
             </div>
@@ -245,13 +246,14 @@ export function Outbox({ policy, setPolicy, trace, call, setCall, ...pilot }: Pr
       <div className="shop">
         <p className="edition">Decision · Operations budget</p>
         <h2 tabIndex={-1} id="pilot-title">Is a shared report worth a trial?</h2>
-        <p>Today Jo checks the shop screen, then asks packing to reconstruct the order. A shared report could show both teams the same corrected counts before the email goes out.</p>
+        <p>Today Jo calls packing to reconstruct the order. First try a small change in the existing shop software. Have packing record the corrected count and name the person who will call back. How much more time would a shared report save?</p>
         <p>{trial.unsupported ? 'Time the calls needed to correct the three unsupported notices.' :
           trial.delayed ? 'Include time spent handling inquiries from customers waiting for valid updates.' :
           'Time the three exceptions separately from Oak House’s routine update.'}</p>
-        <p>Try 10 and 15 minutes saved per review. The starting estimate assumes 40 cases a month, $48 an hour and $4,800 in first-year costs. Edit all four figures under assumptions.</p>
-        <p><strong>Measure a real trial</strong> · Compare similar orders for four weeks. Count repeat calls, incorrect notices and delays as well as staff time. These figures estimate capacity, not cash savings.</p>
+        <p>Try saving 10 or 15 minutes beyond that simpler handoff. Start with 40 reviews a month, $48 an hour and $4,800 in first-year costs. The estimate values staff time, not cash savings.</p>
+        <p><strong>Four weeks on the service desk</strong> · Have the operations manager compare similar orders under both approaches. Count wrong notices, avoidable delays, missed callbacks and staff minutes per order.</p>
         <button type="button" onClick={() => goTo('call-title')}>Change Jo’s reply ↑</button>
+        <p><a className="case-story" href="https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/commerce.md" target="_blank" rel="noopener noreferrer">SafetyMP · The price of an early promise (opens in a new tab)</a></p>
       </div>
       <PilotSheet {...pilot}/>
     </section>}
